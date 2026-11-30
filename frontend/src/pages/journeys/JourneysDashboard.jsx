@@ -99,30 +99,48 @@ export const JourneysDashboard = () => {
 
   const pendingInvitations = trips.filter((t) => t.participantStatus === 'pending');
 
+  const visibleTrips = trips.filter((t) => {
+    if (!searchTerm.trim()) return true;
+    const q = searchTerm.trim().toLowerCase();
+    return (
+      t.title?.toLowerCase().includes(q) ||
+      t.destination?.toLowerCase().includes(q) ||
+      (t.additionalDestinations || []).some((d) => d.toLowerCase().includes(q))
+    );
+  });
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Page Header */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 mb-8 border border-white/10 flex flex-wrap items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-coral-400 uppercase tracking-wider mb-1">
-            <Map className="w-4 h-4" />
-            <span>Collaborative Journey Workspace</span>
+      <div className="relative overflow-hidden glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-wrap items-center justify-between gap-6">
+        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-coral-500/10 blur-3xl pointer-events-none" />
+        <div className="relative">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coral-500/10 border border-coral-500/20 text-xs font-semibold text-coral-400 mb-2.5">
+            <Map className="w-3.5 h-3.5" />
+            <span>Trip Organizer</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-display">
-            My Travel Journeys
+            My Journeys
           </h1>
-          <p className="text-xs text-slate-400 mt-1 max-w-xl">
-            Orchestrate multi-day trip itineraries, track real-time budgets, split expenses with companions, and attach reservations.
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+            Plan day-by-day itineraries, manage shared budgets, split group expenses, and keep travel documents in one place.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/ai-planner"
+            className="px-4 py-2.5 rounded-2xl bg-ink-900 hover:bg-ink-850 border border-white/10 hover:border-teal-500/40 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-2 transition-all"
+          >
+            <Sparkles className="w-4 h-4 text-teal-400" />
+            <span>Plan with AI</span>
+          </Link>
           <Link
             to="/journeys/new"
             className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 text-white text-xs font-bold shadow-glow flex items-center gap-2 transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Create New Journey</span>
+            <span>New Journey</span>
           </Link>
           <button
             onClick={fetchTrips}
@@ -135,8 +153,12 @@ export const JourneysDashboard = () => {
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <JourneysMetricsBar metrics={metrics} />
+      {/* Metrics Row (click to filter) */}
+      <JourneysMetricsBar
+        metrics={metrics}
+        activeStatus={statusFilter}
+        onSelectStatus={setStatusFilter}
+      />
 
       {/* Pending Invitations Banner */}
       <PendingInvitationsList
@@ -182,7 +204,7 @@ export const JourneysDashboard = () => {
             </button>
           </div>
         </div>
-      ) : trips.length === 0 ? (
+      ) : visibleTrips.length === 0 ? (
         <div className="glass-panel p-12 text-center rounded-3xl border border-white/10 max-w-lg mx-auto space-y-4">
           <div className="w-16 h-16 rounded-3xl bg-coral-500/10 text-coral-400 flex items-center justify-center mx-auto shadow-glow">
             <Compass className="w-8 h-8 stroke-[1.8]" />
@@ -191,11 +213,23 @@ export const JourneysDashboard = () => {
             <h3 className="text-xl font-bold text-white font-display">No Journeys Found</h3>
             <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
               {searchTerm || statusFilter !== 'all'
-                ? 'No trips matched your current filters. Try resetting the search or filter.'
-                : 'You have not created any trips yet. Plan your dream vacation, road trip, or weekend getaway with independent itineraries!'}
+                ? 'No trips matched your current search or status filter.'
+                : 'You have not created any trips yet. Start planning a getaway, road trip, or group adventure.'}
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            {(searchTerm || statusFilter !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('all');
+                }}
+                className="px-5 py-2.5 rounded-2xl bg-ink-900 border border-white/10 hover:border-white/25 text-slate-200 text-xs font-bold transition-all"
+              >
+                Reset Filters
+              </button>
+            )}
             <Link
               to="/journeys/new"
               className="px-6 py-3 rounded-2xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white text-xs font-bold shadow-glow flex items-center gap-2"
@@ -215,8 +249,8 @@ export const JourneysDashboard = () => {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-          {trips.map((trip) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+          {visibleTrips.map((trip) => (
             <TripCard
               key={trip._id}
               trip={trip}

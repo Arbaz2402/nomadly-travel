@@ -10,6 +10,8 @@ export const useAITripPlanner = () => {
   const { user, openAuthModal } = useAuthStore();
 
   const [destination, setDestination] = useState('Goa');
+  const [departureCity, setDepartureCity] = useState('');
+  const [stayLocation, setStayLocation] = useState('');
   const [days, setDays] = useState(3);
   const [travelersCount, setTravelersCount] = useState(2);
   const [budgetStyle, setBudgetStyle] = useState('moderate');
@@ -40,6 +42,8 @@ export const useAITripPlanner = () => {
       setGenerating(true);
       const res = await ApiClient.generateAIItinerary({
         destination: destination.trim(),
+        departureCity: departureCity.trim(),
+        stayLocation: stayLocation.trim(),
         days: Number(days),
         travelersCount: Number(travelersCount),
         budgetStyle,
@@ -93,6 +97,10 @@ export const useAITripPlanner = () => {
   return {
     destination,
     setDestination,
+    departureCity,
+    setDepartureCity,
+    stayLocation,
+    setStayLocation,
     days,
     setDays,
     travelersCount,

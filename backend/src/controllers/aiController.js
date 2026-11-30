@@ -17,6 +17,8 @@ export const generateItinerary = async (req, res) => {
   try {
     const {
       destination,
+      departureCity = '',
+      stayLocation = '',
       days = 3,
       travelersCount = 2,
       budgetStyle = 'moderate',
@@ -29,12 +31,16 @@ export const generateItinerary = async (req, res) => {
     }
 
     const cleanDest = destination.trim();
+    const cleanDeparture = departureCity ? String(departureCity).trim() : '';
+    const cleanStay = stayLocation ? String(stayLocation).trim() : '';
     const destKey = cleanDest.toLowerCase();
     const cleanCustomPrompt = customPrompt ? String(customPrompt).trim() : '';
 
     // 1. Try Gemini API
     const geminiResult = await synthesizeGeminiItinerary({
       destination: cleanDest,
+      departureCity: cleanDeparture,
+      stayLocation: cleanStay,
       days: Number(days),
       travelersCount: Number(travelersCount),
       budgetStyle,
@@ -74,6 +80,8 @@ export const generateItinerary = async (req, res) => {
         success: true,
         data: {
           destination: cleanDest,
+          departureCity: cleanDeparture || null,
+          stayLocation: cleanStay || parsedItinerary.recommendedStayArea || null,
           daysCount: days,
           travelersCount,
           budgetStyle,
@@ -91,6 +99,8 @@ export const generateItinerary = async (req, res) => {
       success: true,
       data: {
         destination: cleanDest,
+        departureCity: cleanDeparture || null,
+        stayLocation: cleanStay || fallback.recommendedStayArea || null,
         daysCount: days,
         travelersCount,
         budgetStyle,

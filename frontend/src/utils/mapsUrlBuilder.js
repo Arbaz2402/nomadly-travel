@@ -49,19 +49,31 @@ export const buildExactVenueQuery = (title = '', location = '', destination = ''
 };
 
 /**
- * Constructs a chained Google Maps directions link connecting all stops for a specific day
+ * Constructs a chained Google Maps directions link connecting all stops for a specific day,
+ * optionally anchored at a departure city and/or hotel/stay base with evening return loop.
  */
-export const getGoogleMapsRouteUrl = (activities = [], destination = '') => {
+export const getGoogleMapsRouteUrl = (activities = [], destination = '', options = {}) => {
   if (!activities || activities.length === 0) return null;
-  const stops = activities
+  const venueStops = activities
     .map((a) => buildExactVenueQuery(a.title, a.googleMapsQuery || a.location, destination))
     .filter(Boolean);
 
-  if (stops.length === 0) return null;
+  if (venueStops.length === 0) return null;
+
+  const { startPoint, endPoint } = options || {};
+  const stops = [];
+  if (startPoint) stops.push(startPoint);
+  venueStops.forEach((s) => {
+    if (stops[stops.length - 1] !== s) stops.push(s);
+  });
+  if (endPoint && stops[stops.length - 1] !== endPoint) {
+    stops.push(endPoint);
+  }
+
   if (stops.length === 1) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stops[0])}`;
   }
-  const path = stops.map((s) => encodeURIComponent(s)).join('/');
+  const path = stops.slice(0, 10).map((s) => encodeURIComponent(s)).join('/');
   return `https://www.google.com/maps/dir/${path}`;
 };
 
