@@ -10,7 +10,7 @@ export const cleanVenueTitle = (rawTitle = '') => {
   if (!rawTitle) return '';
   return String(rawTitle)
     .replace(
-      /^(lunch at|dinner at|breakfast at|brunch at|evening snacks at|tea and snacks at|coffee at|visit to|explore|tour of|guided tour of|morning walk at|sunset at|sunrise at|trek to|hike to|stop at|relax at)\s+/i,
+      /^(departure from|depart from|departing from|return to|returning to|drive to|drive back to|travel to|arrival in|arrival at|arrive at|check-in at|check in at|check-out from|check out from|stay at|stay in|overnight at|resort leisure day at|resort leisure day|leisure day at|lunch at|dinner at|breakfast at|brunch at|evening snacks at|tea and snacks at|coffee at|visit to|explore|tour of|guided tour of|morning walk at|sunset at|sunrise at|trek to|hike to|stop at|relax at)\s+/i,
       ''
     )
     .trim();
@@ -41,7 +41,8 @@ export const buildExactVenueQuery = (title = '', location = '', destination = ''
     }
   }
 
-  if (dest && !parts.some((p) => p.toLowerCase().includes(dest.toLowerCase()))) {
+  const hasDetailedAddress = /,/.test(loc) || /\bindia\b/i.test(loc);
+  if (dest && !hasDetailedAddress && !parts.some((p) => p.toLowerCase().includes(dest.toLowerCase()))) {
     parts.push(dest);
   }
 
