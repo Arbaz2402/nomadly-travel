@@ -58,7 +58,7 @@ export const generateItinerary = async (req, res) => {
             activities: (day.activities || []).map((act) => {
               const exactQuery = buildExactVenueQuery(act.title, act.googleMapsQuery || act.location, cleanDest);
               const cleanVenue = cleanVenueTitle(act.title);
-              let displayLocation = (act.location || cleanDest).trim();
+              let displayLocation = cleanVenueTitle(act.location || cleanDest);
               if (
                 cleanVenue &&
                 !displayLocation.toLowerCase().includes(cleanVenue.toLowerCase()) &&

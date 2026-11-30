@@ -202,64 +202,75 @@ export const GeneratedItineraryView = ({
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {activeDay.activities?.map((act, i) => (
-              <div
-                key={i}
-                className="p-4 rounded-2xl bg-ink-900/70 border border-white/5 flex items-start justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-coral-500/20 border border-coral-500/35 text-coral-400 text-[10px] font-bold flex items-center justify-center shrink-0">
-                      {i + 1}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-400 font-mono text-[10px] font-bold">
-                      {act.time}
-                    </span>
-                    <h4 className="text-xs font-bold text-white">{act.title}</h4>
+              <div key={i} className="space-y-2">
+                {act.travelFromPrev && (
+                  <div className="flex items-center gap-2 pl-4 text-[11px] text-teal-300/90">
+                    <span className="w-px h-3 bg-teal-500/30 ml-2 mr-1" />
+                    <Route className="w-3 h-3 text-teal-400 shrink-0" />
+                    <span>{act.travelFromPrev}</span>
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    {act.description}
-                  </p>
-                  <div className="pt-2">
-                    {(() => {
-                      const venueQuery = buildExactVenueQuery(
-                        act.title,
-                        act.googleMapsQuery || act.location,
-                        itinerary.destination
-                      );
-                      const cleanVenue = cleanVenueTitle(act.title);
-                      let displayLoc = (act.location || itinerary.destination || '').trim();
-                      if (
-                        cleanVenue &&
-                        !displayLoc.toLowerCase().includes(cleanVenue.toLowerCase()) &&
-                        displayLoc.toLowerCase() !== cleanVenue.toLowerCase()
-                      ) {
-                        displayLoc = `${cleanVenue}, ${displayLoc}`;
-                      }
-                      return (
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                            venueQuery
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-coral-500/10 hover:bg-coral-500/20 border border-coral-500/25 text-[11px] font-semibold text-coral-400 hover:text-coral-300 transition-all group shadow-sm"
-                          title={`Open exact venue in Google Maps: ${venueQuery}`}
-                        >
-                          <MapPin className="w-3 h-3 text-coral-400 group-hover:scale-110 transition-transform shrink-0" />
-                          <span>{displayLoc}</span>
-                          <ExternalLink className="w-2.5 h-2.5 text-coral-400/70 group-hover:text-coral-300 shrink-0" />
-                        </a>
-                      );
-                    })()}
+                )}
+                <div className="p-4 rounded-2xl bg-ink-900/70 border border-white/5 flex items-start justify-between gap-4">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-coral-500/20 border border-coral-500/35 text-coral-400 text-[10px] font-bold flex items-center justify-center shrink-0">
+                        {i + 1}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-400 font-mono text-[10px] font-bold">
+                        {act.time}
+                      </span>
+                      {act.duration && (
+                        <span className="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 text-[10px] font-semibold">
+                          {act.duration}
+                        </span>
+                      )}
+                      <h4 className="text-xs sm:text-sm font-bold text-white">{act.title}</h4>
+                    </div>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {act.description}
+                    </p>
+                    <div className="pt-1.5">
+                      {(() => {
+                        const venueQuery = buildExactVenueQuery(
+                          act.title,
+                          act.googleMapsQuery || act.location,
+                          itinerary.destination
+                        );
+                        const cleanVenue = cleanVenueTitle(act.title);
+                        let displayLoc = cleanVenueTitle(act.location || itinerary.destination || '');
+                        if (
+                          cleanVenue &&
+                          !displayLoc.toLowerCase().includes(cleanVenue.toLowerCase()) &&
+                          displayLoc.toLowerCase() !== cleanVenue.toLowerCase()
+                        ) {
+                          displayLoc = `${cleanVenue}, ${displayLoc}`;
+                        }
+                        return (
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              venueQuery
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-coral-500/10 hover:bg-coral-500/20 border border-coral-500/25 text-[11px] font-semibold text-coral-400 hover:text-coral-300 transition-all group shadow-sm"
+                            title={`Open exact venue in Google Maps: ${venueQuery}`}
+                          >
+                            <MapPin className="w-3 h-3 text-coral-400 group-hover:scale-110 transition-transform shrink-0" />
+                            <span className="truncate max-w-[260px] sm:max-w-md">{displayLoc}</span>
+                            <ExternalLink className="w-2.5 h-2.5 text-coral-400/70 group-hover:text-coral-300 shrink-0" />
+                          </a>
+                        );
+                      })()}
+                    </div>
                   </div>
-                </div>
 
-                <div className="text-right shrink-0">
-                  <span className="text-xs font-bold text-white">
-                    {act.cost > 0 ? formatCurrency(act.cost) : 'Free'}
-                  </span>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-bold text-white">
+                      {act.cost > 0 ? formatCurrency(act.cost) : 'Free'}
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}

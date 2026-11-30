@@ -82,11 +82,13 @@ Traveler Interests: ${Array.isArray(interests) ? interests.join(', ') : interest
 
 CRITICAL REQUIREMENTS:
 - Provide REAL landmarks, specific genuine restaurant names, accurate neighborhood names, and authentic local sights for "${destination}".
+- REALISTIC & REACHABLE TIMINGS (NO TELEPORTING): Account for actual road/driving distances and traffic between cities and stops (e.g., Bangalore to Coorg is ~5.5–6 hrs, Coorg to Kabini is ~2.5–3 hrs, Kabini to Chikmagalur is ~4.5–5 hrs). Ensure consecutive activity start times strictly respect actual travel time + visit duration so every stop is realistically reachable.
 - GEOGRAPHIC IN-LINE ROUTE ORDERING (NO ZIGZAGGING): Order each day's activities along a single shortest, logical geographic corridor starting from the stay/hotel in the morning, moving sequentially to nearby inline stops, and looping back toward the hotel/stay in the evening (or toward "${departureCity || 'departure'}" on the final day). Group nearby attractions on the same day so the traveler never backtracks across town.
+- TRANSIT & DURATION CONTEXT: Include "travelFromPrev" (realistic drive/walk time & distance from the previous stop or hotel, e.g. "~5.5 hrs drive (255 km) from Bangalore" or "15 min drive (6 km) from hotel") and "duration" (e.g. "1.5 hrs") for every activity.
 - EVERY SINGLE DAY MUST BE COMPLETELY UNIQUE. Never repeat activity names, locations, or descriptions across different days.
 ${customPrompt ? `- Strictly prioritize the traveler's custom request: "${customPrompt}"` : ''}
 - Include authentic local dishes, practical timings, and realistic costs in INR.
-- EXACT VENUE LOCATIONS: "location" MUST include the specific exact venue or landmark name along with its area (e.g., "Raintree Restaurant, Madikeri", "Dubare Elephant Camp, Kushalnagar"). DO NOT return just a generic town or district name alone!
+- EXACT CLEAN VENUE LOCATIONS: "location" MUST be a clean place/venue name with its area (e.g., "Raintree Restaurant, Madikeri", "Dubare Elephant Camp, Kushalnagar", "Bangalore, Karnataka"). NEVER put action words like "Departure from" or "Lunch at" inside "location"!
 - "googleMapsQuery" MUST be the full exact searchable venue name with area, city, and country for Google Maps navigation.
 
 Return ONLY a valid JSON object without Markdown backticks or prose, adhering to this structure:
@@ -104,12 +106,14 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
       "activities": [
         {
           "time": "09:30",
+          "duration": "1.5 hrs",
+          "travelFromPrev": "15 min drive (5 km) from hotel",
           "title": "Activity Name",
           "category": "sightseeing",
           "location": "Exact Venue Name, Area",
           "googleMapsQuery": "Exact Venue Name, Area, ${destination}, India",
           "cost": 500,
-          "description": "Practical description and tips for the activity"
+          "description": "Practical description, what to see/order, and timing tips"
         }
       ]
     }
