@@ -8,6 +8,10 @@ export const AITripPlannerPage = () => {
   const {
     destination,
     setDestination,
+    departureCity,
+    setDepartureCity,
+    stayLocation,
+    setStayLocation,
     days,
     setDays,
     travelersCount,
@@ -52,6 +56,10 @@ export const AITripPlannerPage = () => {
             <TripPreferencesCard
               destination={destination}
               setDestination={setDestination}
+              departureCity={departureCity}
+              setDepartureCity={setDepartureCity}
+              stayLocation={stayLocation}
+              setStayLocation={setStayLocation}
               days={days}
               setDays={setDays}
               travelersCount={travelersCount}

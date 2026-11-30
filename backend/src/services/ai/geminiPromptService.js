@@ -53,6 +53,8 @@ export const buildExactVenueQuery = (title = '', location = '', destination = ''
  */
 export const synthesizeGeminiItinerary = async ({
   destination,
+  departureCity = '',
+  stayLocation = '',
   days,
   travelersCount,
   budgetStyle,
@@ -66,11 +68,20 @@ export const synthesizeGeminiItinerary = async ({
     ? `\nSPECIAL TRAVELER INSTRUCTION / CUSTOM PROMPT:\n"${customPrompt}"\n-> You MUST heavily tailor the itinerary, activities, food choices, locations, and pace to strictly accommodate this specific traveler request!\n`
     : '';
 
+  const originClause = departureCity
+    ? `\nDEPARTURE / ORIGIN CITY: "${departureCity}"\n-> Day 1 MUST account for departing from "${departureCity}" and arriving in "${destination}" (check-in / bag drop at stay, then nearby stops). The final Day ${days} MUST sequence stops conveniently on the way back toward "${departureCity}".`
+    : '';
+
+  const stayClause = stayLocation
+    ? `\nBASE HOTEL / STAY AREA: "${stayLocation}" (in ${destination})\n-> Anchor every day's loop at "${stayLocation}".`
+    : `\nBASE HOTEL / STAY AREA: Pick one convenient central neighborhood as "recommendedStayArea" and anchor every day's loop there.`;
+
   const prompt = `You are Nomadly's travel itinerary planner. Create a realistic and practical ${days}-day travel itinerary for "${destination}" for ${travelersCount} traveler(s) with a ${budgetStyle} budget style.
-Traveler Interests: ${Array.isArray(interests) ? interests.join(', ') : interests}.${customPromptClause}
+Traveler Interests: ${Array.isArray(interests) ? interests.join(', ') : interests}.${originClause}${stayClause}${customPromptClause}
 
 CRITICAL REQUIREMENTS:
 - Provide REAL landmarks, specific genuine restaurant names, accurate neighborhood names, and authentic local sights for "${destination}".
+- GEOGRAPHIC IN-LINE ROUTE ORDERING (NO ZIGZAGGING): Order each day's activities along a single shortest, logical geographic corridor starting from the stay/hotel in the morning, moving sequentially to nearby inline stops, and looping back toward the hotel/stay in the evening (or toward "${departureCity || 'departure'}" on the final day). Group nearby attractions on the same day so the traveler never backtracks across town.
 - EVERY SINGLE DAY MUST BE COMPLETELY UNIQUE. Never repeat activity names, locations, or descriptions across different days.
 ${customPrompt ? `- Strictly prioritize the traveler's custom request: "${customPrompt}"` : ''}
 - Include authentic local dishes, practical timings, and realistic costs in INR.

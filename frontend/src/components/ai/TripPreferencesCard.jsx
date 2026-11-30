@@ -24,6 +24,10 @@ const INTEREST_OPTIONS = [
 export const TripPreferencesCard = ({
   destination,
   setDestination,
+  departureCity,
+  setDepartureCity,
+  stayLocation,
+  setStayLocation,
   days,
   setDays,
   travelersCount,
@@ -74,6 +78,35 @@ export const TripPreferencesCard = ({
                 {d}
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Departure City & Base Stay Area for Route Ordering */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              Departing From (Optional)
+            </label>
+            <input
+              type="text"
+              value={departureCity}
+              onChange={(e) => setDepartureCity(e.target.value)}
+              placeholder="e.g. Bangalore, Mumbai"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500 transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              Hotel / Stay Area (Optional)
+            </label>
+            <input
+              type="text"
+              value={stayLocation}
+              onChange={(e) => setStayLocation(e.target.value)}
+              placeholder="e.g. Madikeri, Calangute"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500 transition-colors"
+            />
           </div>
         </div>
 
