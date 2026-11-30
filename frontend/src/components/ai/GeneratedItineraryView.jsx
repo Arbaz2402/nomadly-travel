@@ -72,9 +72,13 @@ export const GeneratedItineraryView = ({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Entire Trip Multi-Stop Route Button */}
-            {getAllTripStopsRouteUrl(itinerary.days, itinerary.destination) && (
+            {getAllTripStopsRouteUrl(itinerary.days, itinerary.destination, {
+              departureCity: itinerary.departureCity,
+            }) && (
               <a
-                href={getAllTripStopsRouteUrl(itinerary.days, itinerary.destination)}
+                href={getAllTripStopsRouteUrl(itinerary.days, itinerary.destination, {
+                  departureCity: itinerary.departureCity,
+                })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-ink-900 hover:bg-ink-850 border border-white/10 hover:border-coral-500/40 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm group"

@@ -79,9 +79,10 @@ export const getGoogleMapsRouteUrl = (activities = [], destination = '', options
 };
 
 /**
- * Constructs a multi-stop Google Maps directions link covering all unique highlights across the trip
+ * Constructs a multi-stop Google Maps directions link covering all unique highlights across the trip,
+ * anchored at departureCity (origin & return) when provided.
  */
-export const getAllTripStopsRouteUrl = (days = [], destination = '') => {
+export const getAllTripStopsRouteUrl = (days = [], destination = '', options = {}) => {
   if (!days || days.length === 0) return null;
   const allStops = [];
   days.forEach((d) => {
@@ -93,9 +94,22 @@ export const getAllTripStopsRouteUrl = (days = [], destination = '') => {
     });
   });
   if (allStops.length === 0) return null;
-  if (allStops.length === 1) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(allStops[0])}`;
+
+  const { departureCity } = options || {};
+  const cleanOrigin = (departureCity || '').trim();
+
+  let finalStops = allStops;
+  if (cleanOrigin) {
+    const filtered = allStops.filter(
+      (s) => !s.toLowerCase().startsWith(cleanOrigin.toLowerCase())
+    );
+    finalStops = [cleanOrigin, ...filtered.slice(0, 8), cleanOrigin];
+  } else {
+    finalStops = allStops.slice(0, 10);
   }
-  const topStops = allStops.slice(0, 10);
-  return `https://www.google.com/maps/dir/${topStops.map((s) => encodeURIComponent(s)).join('/')}`;
+
+  if (finalStops.length === 1) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(finalStops[0])}`;
+  }
+  return `https://www.google.com/maps/dir/${finalStops.map((s) => encodeURIComponent(s)).join('/')}`;
 };
