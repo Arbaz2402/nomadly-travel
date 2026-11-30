@@ -85,6 +85,7 @@ CRITICAL REQUIREMENTS:
 - REALISTIC & REACHABLE TIMINGS (NO TELEPORTING): Account for actual road/driving distances and traffic between cities and stops (e.g., Bangalore to Coorg is ~5.5–6 hrs, Coorg to Kabini is ~2.5–3 hrs, Kabini to Chikmagalur is ~4.5–5 hrs). Ensure consecutive activity start times strictly respect actual travel time + visit duration so every stop is realistically reachable.
 - GEOGRAPHIC IN-LINE ROUTE ORDERING (NO ZIGZAGGING): Order each day's activities along a single shortest, logical geographic corridor starting from the stay/hotel in the morning, moving sequentially to nearby inline stops, and looping back toward the hotel/stay in the evening (or toward "${departureCity || 'departure'}" on the final day). Group nearby attractions on the same day so the traveler never backtracks across town.
 - TRANSIT & DURATION CONTEXT: Include "travelFromPrev" (realistic drive/walk time & distance from the previous stop or hotel, e.g. "~5.5 hrs drive (255 km) from Bangalore" or "15 min drive (6 km) from hotel") and "duration" (e.g. "1.5 hrs") for every activity.
+- OVERNIGHT STAY / WHERE TO SLEEP: Every day BEFORE the final return day (day 1 through day ${days - 1}) MUST include an "overnightStay" object recommending a real hotel, resort, or homestay matching the "${budgetStyle}" budget style near that evening's last stop and convenient for the next morning's route. On the final return day (day ${days}), set "overnightStay" to null if returning home.
 - EVERY SINGLE DAY MUST BE COMPLETELY UNIQUE. Never repeat activity names, locations, or descriptions across different days.
 ${customPrompt ? `- Strictly prioritize the traveler's custom request: "${customPrompt}"` : ''}
 - Include authentic local dishes, practical timings, and realistic costs in INR.
@@ -115,7 +116,15 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
           "cost": 500,
           "description": "Practical description, what to see/order, and timing tips"
         }
-      ]
+      ],
+      "overnightStay": {
+        "name": "Specific Real Hotel, Resort, or Homestay Name",
+        "area": "Town / Neighborhood",
+        "type": "Boutique Resort",
+        "estimatedPricePerNight": 4500,
+        "googleMapsQuery": "Exact Hotel Name, Area, India",
+        "reason": "Near your last evening stop and well-placed for tomorrow morning's first drive."
+      }
     }
   ]
 }`;
