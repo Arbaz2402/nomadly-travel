@@ -87,13 +87,17 @@ export const TripCard = ({ trip, respondingInviteId, onRespondInvite }) => {
         </div>
 
         {/* Destination Overlay */}
-        <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4">
-          <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-coral-400 block truncate">
-            Primary Destination
-          </span>
-          <h3 className="text-lg sm:text-xl font-black text-white font-display tracking-tight drop-shadow-md truncate">
-            {trip.destination}
-          </h3>
+        <div className="absolute bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-lg sm:text-xl font-black text-white font-display tracking-tight drop-shadow-md truncate">
+              {trip.destination}
+            </h3>
+          </div>
+          {trip.startDate && trip.endDate && (
+            <span className="px-2.5 py-0.5 rounded-lg bg-ink-950/80 backdrop-blur-md border border-white/10 text-[10px] font-bold text-slate-200 shrink-0">
+              {Math.max(1, Math.ceil((new Date(trip.endDate) - new Date(trip.startDate)) / (1000 * 60 * 60 * 24)) + 1)} Days
+            </span>
+          )}
         </div>
       </div>
 
@@ -192,7 +196,7 @@ export const TripCard = ({ trip, respondingInviteId, onRespondInvite }) => {
           <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
             <span>{trip.itemsCount || 0} planned activities</span>
             <span className="flex items-center gap-1 text-coral-400 font-bold group-hover:translate-x-1 transition-transform">
-              Open Workspace
+              Open Trip
               <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </div>
