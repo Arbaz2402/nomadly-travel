@@ -50,93 +50,88 @@ export const TripPreferencesCard = ({
   onGenerate,
 }) => {
   return (
-    <div className="glass-panel rounded-3xl border border-white/10 p-6 space-y-5">
-      <h2 className="text-lg font-bold text-white font-display flex items-center gap-2">
-        <Compass className="w-5 h-5 text-coral-500" />
-        Trip Preferences
-      </h2>
-
-      <form onSubmit={onGenerate} className="space-y-4">
-        {/* Destination Input */}
-        <div>
-          <label className="block text-xs font-bold text-slate-300 mb-1.5">
-            Destination City / Region *
-          </label>
-          <input
-            type="text"
-            required
-            value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-            placeholder="e.g. Goa, Udaipur, Dubai, Coorg..."
-            className="w-full px-4 py-3 rounded-2xl bg-ink-950 border border-white/10 text-white text-sm focus:outline-none focus:border-coral-500 transition-colors"
-          />
-          {/* Quick destination chips */}
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {POPULAR_DESTINATIONS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDestination(d)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
-                  destination.toLowerCase() === d.toLowerCase()
-                    ? 'bg-coral-500/20 text-coral-400 border border-coral-500/40'
-                    : 'bg-ink-900 text-slate-400 hover:text-white border border-white/5'
-                }`}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Departure City & Base Stay Area for Route Ordering */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <form onSubmit={onGenerate} className="glass-panel rounded-3xl border border-white/10 p-5 sm:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Column 1: Destination, Origin & Stay Area */}
+        <div className="lg:col-span-4 space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              Departing From (Optional)
+              Destination City / Route *
             </label>
             <input
               type="text"
-              value={departureCity}
-              onChange={(e) => setDepartureCity(e.target.value)}
-              placeholder="e.g. Bangalore, Mumbai"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500 transition-colors"
+              required
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+              placeholder="e.g. Goa, Wayanad → Coorg → Kabini..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs sm:text-sm focus:outline-none focus:border-coral-500 transition-colors"
             />
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {POPULAR_DESTINATIONS.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setDestination(d)}
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                    destination.toLowerCase() === d.toLowerCase()
+                      ? 'bg-coral-500/20 text-coral-400 border border-coral-500/40'
+                      : 'bg-ink-900 text-slate-400 hover:text-white border border-white/5'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              Hotel / Stay Area (Optional)
-            </label>
-            <input
-              type="text"
-              value={stayLocation}
-              onChange={(e) => setStayLocation(e.target.value)}
-              placeholder="e.g. Madikeri, Calangute"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500 transition-colors"
-            />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                Departing From
+              </label>
+              <input
+                type="text"
+                value={departureCity}
+                onChange={(e) => setDepartureCity(e.target.value)}
+                placeholder="e.g. Bangalore"
+                className="w-full px-3 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                Hotel / Stay Area
+              </label>
+              <input
+                type="text"
+                value={stayLocation}
+                onChange={(e) => setStayLocation(e.target.value)}
+                placeholder="e.g. Madikeri"
+                className="w-full px-3 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Duration (1-30 Days) & Travelers */}
-        <div className="space-y-3">
+        {/* Column 2: Duration (1-30), Group, Transport, Pace, Budget */}
+        <div className="lg:col-span-4 space-y-3">
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-300">
-                Duration (Days — up to 30)
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-bold text-slate-300">
+                Duration (1–30 Days)
               </label>
               <span className="text-[11px] font-mono font-bold text-coral-400">
                 {days} {Number(days) === 1 ? 'Day' : 'Days'}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="flex flex-wrap gap-1.5 flex-1">
+            <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap gap-1 flex-1">
                 {[2, 3, 5, 7, 10, 14].map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => setDays(d)}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition-all ${
                       Number(days) === d
                         ? 'bg-coral-500/20 border-coral-500 text-coral-400'
                         : 'bg-ink-950 border-white/10 text-slate-400 hover:text-white'
@@ -164,21 +159,20 @@ export const TripPreferencesCard = ({
                   if (!days || Number(days) < 1) setDays(1);
                 }}
                 aria-label="Custom number of days"
-                placeholder="Days"
-                className="w-20 px-3 py-1.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs font-mono font-bold text-center focus:outline-none focus:border-coral-500"
+                className="w-16 px-2 py-1 rounded-lg bg-ink-950 border border-white/10 text-white text-xs font-mono font-bold text-center focus:outline-none focus:border-coral-500"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
                 Travelers
               </label>
               <select
                 value={travelersCount}
                 onChange={(e) => setTravelersCount(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+                className="w-full px-2.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
               >
                 <option value="1">1 Traveler</option>
                 <option value="2">2 Travelers</option>
@@ -188,13 +182,13 @@ export const TripPreferencesCard = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
                 Group Type
               </label>
               <select
                 value={groupType}
                 onChange={(e) => setGroupType(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+                className="w-full px-2.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
               >
                 <option value="solo">Solo</option>
                 <option value="couple">Couple</option>
@@ -203,17 +197,15 @@ export const TripPreferencesCard = ({
                 <option value="elderly">Elderly-Friendly</option>
               </select>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Transport Mode
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                Transport
               </label>
               <select
                 value={transportMode}
                 onChange={(e) => setTransportMode(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+                className="w-full px-2.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
               >
                 <option value="car">Own Car / Road Trip</option>
                 <option value="cab">Cab / Private Taxi</option>
@@ -224,13 +216,13 @@ export const TripPreferencesCard = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Trip Pace
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                Pace
               </label>
               <select
                 value={pace}
                 onChange={(e) => setPace(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
+                className="w-full px-2.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
               >
                 <option value="relaxed">Relaxed (2–3 stops)</option>
                 <option value="balanced">Balanced (3–4 stops)</option>
@@ -240,7 +232,36 @@ export const TripPreferencesCard = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              Budget Style
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { id: 'budget', label: 'Budget' },
+                { id: 'moderate', label: 'Balanced' },
+                { id: 'luxury', label: 'Luxury' },
+              ].map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setBudgetStyle(b.id)}
+                  className={`py-1.5 text-xs font-bold rounded-xl border transition-all text-center ${
+                    budgetStyle === b.id
+                      ? 'bg-coral-500/20 border-coral-500 text-coral-400'
+                      : 'bg-ink-950 border-white/5 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Column 3: Food, Interests, Custom Prompt & Generate */}
+        <div className="lg:col-span-4 space-y-3">
+          <div>
+            <label className="block text-[11px] font-bold text-slate-300 mb-1">
               Food Preference
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -248,14 +269,14 @@ export const TripPreferencesCard = ({
                 { id: 'any', label: 'Any / Local' },
                 { id: 'veg', label: 'Pure Veg' },
                 { id: 'jain', label: 'Jain' },
-                { id: 'nonveg', label: 'Non-Veg / Seafood' },
+                { id: 'nonveg', label: 'Non-Veg' },
                 { id: 'halal', label: 'Halal' },
               ].map((fp) => (
                 <button
                   key={fp.id}
                   type="button"
                   onClick={() => setFoodPreference(fp.id)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-all ${
+                  className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
                     foodPreference === fp.id
                       ? 'bg-teal-500/15 border-teal-500/45 text-teal-300'
                       : 'bg-ink-950 border-white/5 text-slate-400 hover:text-white'
@@ -266,123 +287,66 @@ export const TripPreferencesCard = ({
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Budget Style */}
-        <div>
-          <label className="block text-xs font-bold text-slate-300 mb-1.5">
-            Budget Style
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: 'budget', label: 'Budget' },
-              { id: 'moderate', label: 'Balanced' },
-              { id: 'luxury', label: 'Luxury' },
-            ].map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => setBudgetStyle(b.id)}
-                className={`py-2 text-xs font-bold rounded-xl border transition-all text-center ${
-                  budgetStyle === b.id
-                    ? 'bg-coral-500/20 border-coral-500 text-coral-400'
-                    : 'bg-ink-950 border-white/5 text-slate-400 hover:text-white'
-                }`}
-              >
-                {b.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Travel Interests */}
-        <div>
-          <label className="block text-xs font-bold text-slate-300 mb-1.5">
-            Travel Interests
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {INTEREST_OPTIONS.map((item) => {
-              const isSelected = selectedInterests.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => toggleInterest(item.id)}
-                  className={`p-2 rounded-xl text-left text-xs font-medium border flex items-center justify-between transition-all ${
-                    isSelected
-                      ? 'bg-teal-500/15 border-teal-500/40 text-teal-300'
-                      : 'bg-ink-950 border-white/5 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-teal-400" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Custom Prompt / Special Requests */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-              <span>Custom Prompt / Special Instructions</span>
+          <div>
+            <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              Interests
             </label>
-            <span className="text-[10px] text-teal-400 font-semibold flex items-center gap-1">
-              <Sparkles className="w-3 h-3" />
-              Gemini AI
-            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {INTEREST_OPTIONS.map((item) => {
+                const isSelected = selectedInterests.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleInterest(item.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border flex items-center gap-1 transition-all ${
+                      isSelected
+                        ? 'bg-teal-500/15 border-teal-500/40 text-teal-300'
+                        : 'bg-ink-950 border-white/5 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isSelected && <Check className="w-3 h-3 text-teal-400" />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <textarea
-            rows={3}
-            value={customPrompt}
-            onChange={(e) => setCustomPrompt(e.target.value)}
-            placeholder="e.g. Traveling with infant, need stroller-friendly spots; 5th wedding anniversary with romantic candlelit dining; Pure vegetarian street food trail..."
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-ink-950 border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-coral-500 transition-colors resize-none leading-relaxed"
-          />
-          {/* Quick suggestion prompt chips */}
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {[
-              'Romantic / Anniversary',
-              'Vegetarian Food Trail',
-              'Kid & Stroller Friendly',
-              'Offbeat & Hidden Gems',
-              'Scenic Photography Walk',
-            ].map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() =>
-                  setCustomPrompt((prev) => (prev ? `${prev}; ${suggestion}` : suggestion))
-                }
-                className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.09] border border-white/5 transition-colors"
-              >
-                + {suggestion}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        {/* Generate Button */}
-        <button
-          type="submit"
-          disabled={generating}
-          className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-coral-500 to-amber-500 hover:from-coral-600 hover:to-amber-600 text-white text-xs font-bold shadow-glow flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-        >
-          {generating ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Synthesizing Authentic Itinerary...</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4" />
-              <span>Generate Smart Itinerary</span>
-            </>
-          )}
-        </button>
-      </form>
-    </div>
+          <div>
+            <label className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5 mb-1">
+              <MessageSquare className="w-3 h-3 text-amber-400" />
+              <span>Special Instructions (Optional)</span>
+            </label>
+            <textarea
+              rows={2}
+              value={customPrompt}
+              onChange={(e) => setCustomPrompt(e.target.value)}
+              placeholder="e.g. Include hidden gems, avoid steep treks, sunrise viewpoints..."
+              className="w-full px-3 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-coral-500 resize-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={generating}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-coral-500 to-amber-500 hover:from-coral-600 hover:to-amber-600 text-white text-xs font-bold shadow-glow flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+          >
+            {generating ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Generating Itinerary...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                <span>Generate Personalized Itinerary</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </form>
   );
 };
