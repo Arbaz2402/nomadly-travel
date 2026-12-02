@@ -60,6 +60,11 @@ export const synthesizeGeminiItinerary = async ({
   travelersCount,
   budgetStyle,
   interests,
+  transportMode = 'car',
+  pace = 'balanced',
+  foodPreference = 'any',
+  groupType = 'couple',
+  refinement = '',
   customPrompt,
 }) => {
   const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
@@ -67,6 +72,10 @@ export const synthesizeGeminiItinerary = async ({
 
   const customPromptClause = customPrompt
     ? `\nSPECIAL TRAVELER INSTRUCTION / CUSTOM PROMPT:\n"${customPrompt}"\n-> You MUST heavily tailor the itinerary, activities, food choices, locations, and pace to strictly accommodate this specific traveler request!\n`
+    : '';
+
+  const refinementClause = refinement
+    ? `\nREFINEMENT REQUEST ON PLAN:\n"${refinement}"\n-> Adjust the itinerary specifically to satisfy this refinement.\n`
     : '';
 
   const originClause = departureCity
@@ -77,8 +86,15 @@ export const synthesizeGeminiItinerary = async ({
     ? `\nBASE HOTEL / STAY AREA: "${stayLocation}" (in ${destination})\n-> Anchor every day's loop at "${stayLocation}".`
     : `\nBASE HOTEL / STAY AREA: Pick one convenient central neighborhood as "recommendedStayArea" and anchor every day's loop there.`;
 
+  const personalizationClause = `
+TRAVELER PROFILE & STYLE:
+- Group Type: ${groupType} (tailor accessibility, walkability, and vibe accordingly)
+- Transport Mode: ${transportMode} (tailor drive times, parking/scenic pitstops, or transit hubs accordingly)
+- Trip Pace: ${pace} (relaxed = 2-3 unhurried stops/day; balanced = 3-4 stops/day; packed = 5+ stops/day)
+- Dietary / Food Preference: ${foodPreference} (ONLY recommend restaurants and dishes matching "${foodPreference}")`;
+
   const prompt = `You are Nomadly's travel itinerary planner. Create a realistic and practical ${days}-day travel itinerary for "${destination}" for ${travelersCount} traveler(s) with a ${budgetStyle} budget style.
-Traveler Interests: ${Array.isArray(interests) ? interests.join(', ') : interests}.${originClause}${stayClause}${customPromptClause}
+Traveler Interests: ${Array.isArray(interests) ? interests.join(', ') : interests}.${personalizationClause}${originClause}${stayClause}${customPromptClause}${refinementClause}
 
 CRITICAL REQUIREMENTS:
 - Provide REAL landmarks, specific genuine restaurant names, accurate neighborhood names, and authentic local sights for "${destination}".
@@ -143,12 +159,12 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
       const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(9000),
+        signal: AbortSignal.timeout(days > 7 ? 22000 : 12000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: 3000,
+            maxOutputTokens: Math.min(8192, Math.max(3500, days * 550)),
             responseMimeType: 'application/json',
           },
         }),

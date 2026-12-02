@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MessageSquare,
   Layers,
@@ -9,6 +9,7 @@ import {
   Route,
   MapPin,
   BedDouble,
+  Sparkles,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import {
@@ -23,8 +24,19 @@ export const GeneratedItineraryView = ({
   activeDayIndex,
   setActiveDayIndex,
   exporting,
+  generating,
+  onRefine,
   onExportToJourney,
 }) => {
+  const [refineInput, setRefineInput] = useState('');
+
+  const submitRefine = (e) => {
+    e.preventDefault();
+    if (!refineInput.trim() || !onRefine) return;
+    onRefine(refineInput.trim());
+    setRefineInput('');
+  };
+
   return (
     <div className="space-y-6">
       {/* Generated Header Summary */}
@@ -110,6 +122,50 @@ export const GeneratedItineraryView = ({
             </button>
           </div>
         </div>
+
+        {/* Interactive Refinement Bar (no need for external ChatGPT) */}
+        {onRefine && (
+          <div className="pt-3 border-t border-white/5 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-400 mr-1 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-coral-400" />
+                Tweak Plan:
+              </span>
+              {[
+                'Make less hectic',
+                'More local food spots',
+                'Add hidden gems',
+                'Reduce driving time',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  disabled={generating}
+                  onClick={() => onRefine(preset)}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-coral-500/15 border border-white/10 hover:border-coral-500/40 text-[11px] font-semibold text-slate-300 hover:text-white transition-all disabled:opacity-50"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <form onSubmit={submitRefine} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={refineInput}
+                onChange={(e) => setRefineInput(e.target.value)}
+                placeholder="Ask for any change (e.g. Swap Day 2 waterfall for a coffee estate tour)..."
+                className="flex-1 px-3.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-coral-500"
+              />
+              <button
+                type="submit"
+                disabled={generating || !refineInput.trim()}
+                className="px-4 py-2 rounded-xl bg-ink-800 hover:bg-coral-500 border border-white/10 text-xs font-bold text-white transition-all disabled:opacity-40"
+              >
+                Refine
+              </button>
+            </form>
+          </div>
+        )}
       </div>
 
       {/* Day-by-Day Tabs */}

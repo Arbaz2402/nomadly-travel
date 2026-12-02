@@ -23,6 +23,11 @@ export const generateItinerary = async (req, res) => {
       travelersCount = 2,
       budgetStyle = 'moderate',
       interests = ['sightseeing', 'culture', 'food'],
+      transportMode = 'car',
+      pace = 'balanced',
+      foodPreference = 'any',
+      groupType = 'couple',
+      refinement = '',
       customPrompt = '',
     } = req.body;
 
@@ -31,20 +36,27 @@ export const generateItinerary = async (req, res) => {
     }
 
     const cleanDest = destination.trim();
+    const safeDays = Math.min(30, Math.max(1, Number(days) || 3));
     const cleanDeparture = departureCity ? String(departureCity).trim() : '';
     const cleanStay = stayLocation ? String(stayLocation).trim() : '';
     const destKey = cleanDest.toLowerCase();
     const cleanCustomPrompt = customPrompt ? String(customPrompt).trim() : '';
+    const cleanRefinement = refinement ? String(refinement).trim() : '';
 
     // 1. Try Gemini API
     const geminiResult = await synthesizeGeminiItinerary({
       destination: cleanDest,
       departureCity: cleanDeparture,
       stayLocation: cleanStay,
-      days: Number(days),
+      days: safeDays,
       travelersCount: Number(travelersCount),
       budgetStyle,
       interests,
+      transportMode,
+      pace,
+      foodPreference,
+      groupType,
+      refinement: cleanRefinement,
       customPrompt: cleanCustomPrompt,
     });
 
@@ -107,7 +119,7 @@ export const generateItinerary = async (req, res) => {
     }
 
     // 2. Fallback: Curated intelligent destination synthesis
-    const fallback = getCuratedDestinationFallback(destKey, cleanDest, days, travelersCount, budgetStyle);
+    const fallback = getCuratedDestinationFallback(destKey, cleanDest, safeDays, travelersCount, budgetStyle);
 
     return res.status(200).json({
       success: true,

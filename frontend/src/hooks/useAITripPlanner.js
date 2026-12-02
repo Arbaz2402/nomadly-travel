@@ -15,6 +15,10 @@ export const useAITripPlanner = () => {
   const [days, setDays] = useState(3);
   const [travelersCount, setTravelersCount] = useState(2);
   const [budgetStyle, setBudgetStyle] = useState('moderate');
+  const [transportMode, setTransportMode] = useState('car');
+  const [pace, setPace] = useState('balanced');
+  const [foodPreference, setFoodPreference] = useState('any');
+  const [groupType, setGroupType] = useState('couple');
   const [selectedInterests, setSelectedInterests] = useState(['sightseeing', 'culture', 'food']);
   const [customPrompt, setCustomPrompt] = useState('');
 
@@ -31,12 +35,13 @@ export const useAITripPlanner = () => {
     }
   };
 
-  const handleGenerate = async (e) => {
-    if (e) e.preventDefault();
+  const runGeneration = async (refinementText = '') => {
     if (!destination.trim()) {
       showToast('Please enter a destination', 'error');
       return;
     }
+
+    const safeDays = Math.min(30, Math.max(1, Number(days) || 3));
 
     try {
       setGenerating(true);
@@ -44,17 +49,25 @@ export const useAITripPlanner = () => {
         destination: destination.trim(),
         departureCity: departureCity.trim(),
         stayLocation: stayLocation.trim(),
-        days: Number(days),
+        days: safeDays,
         travelersCount: Number(travelersCount),
         budgetStyle,
+        transportMode,
+        pace,
+        foodPreference,
+        groupType,
         interests: selectedInterests,
         customPrompt: customPrompt.trim(),
+        refinement: refinementText.trim(),
       });
 
       if (res.success && res.data) {
         setItinerary(res.data);
         setActiveDayIndex(0);
-        showToast('Itinerary synthesized successfully!', 'success');
+        showToast(
+          refinementText ? 'Itinerary refined!' : 'Itinerary generated!',
+          'success'
+        );
       }
     } catch (err) {
       console.warn('AI Itinerary error:', err.message);
@@ -62,6 +75,16 @@ export const useAITripPlanner = () => {
     } finally {
       setGenerating(false);
     }
+  };
+
+  const handleGenerate = async (e) => {
+    if (e) e.preventDefault();
+    await runGeneration('');
+  };
+
+  const handleRefine = async (refinementText) => {
+    if (!refinementText || !refinementText.trim()) return;
+    await runGeneration(refinementText);
   };
 
   const handleExportToJourney = async () => {
@@ -107,6 +130,14 @@ export const useAITripPlanner = () => {
     setTravelersCount,
     budgetStyle,
     setBudgetStyle,
+    transportMode,
+    setTransportMode,
+    pace,
+    setPace,
+    foodPreference,
+    setFoodPreference,
+    groupType,
+    setGroupType,
     selectedInterests,
     toggleInterest,
     customPrompt,
@@ -117,6 +148,7 @@ export const useAITripPlanner = () => {
     activeDayIndex,
     setActiveDayIndex,
     handleGenerate,
+    handleRefine,
     handleExportToJourney,
   };
 };

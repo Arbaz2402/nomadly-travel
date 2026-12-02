@@ -18,6 +18,14 @@ export const AITripPlannerPage = () => {
     setTravelersCount,
     budgetStyle,
     setBudgetStyle,
+    transportMode,
+    setTransportMode,
+    pace,
+    setPace,
+    foodPreference,
+    setFoodPreference,
+    groupType,
+    setGroupType,
     selectedInterests,
     toggleInterest,
     customPrompt,
@@ -28,6 +36,7 @@ export const AITripPlannerPage = () => {
     activeDayIndex,
     setActiveDayIndex,
     handleGenerate,
+    handleRefine,
     handleExportToJourney,
   } = useAITripPlanner();
 
@@ -66,6 +75,14 @@ export const AITripPlannerPage = () => {
               setTravelersCount={setTravelersCount}
               budgetStyle={budgetStyle}
               setBudgetStyle={setBudgetStyle}
+              transportMode={transportMode}
+              setTransportMode={setTransportMode}
+              pace={pace}
+              setPace={setPace}
+              foodPreference={foodPreference}
+              setFoodPreference={setFoodPreference}
+              groupType={groupType}
+              setGroupType={setGroupType}
               selectedInterests={selectedInterests}
               toggleInterest={toggleInterest}
               customPrompt={customPrompt}
@@ -111,6 +128,8 @@ export const AITripPlannerPage = () => {
                 activeDayIndex={activeDayIndex}
                 setActiveDayIndex={setActiveDayIndex}
                 exporting={exporting}
+                generating={generating}
+                onRefine={handleRefine}
                 onExportToJourney={handleExportToJourney}
               />
             )}
