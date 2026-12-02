@@ -158,10 +158,10 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
 }`;
 
   const modelsToTry = [
-    'gemini-3.1-flash-lite',
-    'gemini-3.8-flash',
-    'gemini-3.1-flash-lite-preview',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
     'gemini-flash-latest',
+    'gemini-3.1-flash-lite-preview',
   ];
 
   for (const model of modelsToTry) {
@@ -171,12 +171,12 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
       const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(days > 7 ? 22000 : 12000),
+        signal: AbortSignal.timeout(days > 7 ? 45000 : 18000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: Math.min(8192, Math.max(3500, days * 550)),
+            maxOutputTokens: Math.min(16384, Math.max(4096, days * 900)),
             responseMimeType: 'application/json',
           },
         }),
@@ -191,6 +191,8 @@ Return ONLY a valid JSON object without Markdown backticks or prose, adhering to
           console.log(`[Gemini API] Generated itinerary via ${model} in ${Date.now() - modelStartTime}ms`);
           return { itinerary: parsed, model };
         }
+      } else {
+        console.warn(`[Gemini API] Model ${model} HTTP ${response.status} (${Date.now() - modelStartTime}ms)`);
       }
     } catch (modelErr) {
       console.warn(`[Gemini API] Model ${model} failed (${Date.now() - modelStartTime}ms):`, modelErr.message);
@@ -307,16 +309,19 @@ Return ONLY a valid JSON object without markdown or prose:
  * Fallback to curated catalog
  */
 export const getCuratedDestinationFallback = (destKey, cleanDest, days, travelersCount, budgetStyle) => {
+  const requestedDays = Math.min(30, Math.max(1, Number(days) || 3));
+  const isSingleCity = destKey.split(/[\s,→-]+/).filter(Boolean).length <= 2;
+
   let curated = CURATED_DESTINATIONS_DATA[destKey];
-  if (!curated) {
+  if (!curated && isSingleCity) {
     const matchingKey = Object.keys(CURATED_DESTINATIONS_DATA).find(
       (k) => destKey.includes(k) || k.includes(destKey)
     );
     if (matchingKey) curated = CURATED_DESTINATIONS_DATA[matchingKey];
   }
 
-  if (curated) {
-    const daysSlice = (curated.days || []).slice(0, Number(days));
+  if (curated && (curated.days || []).length >= requestedDays) {
+    const daysSlice = (curated.days || []).slice(0, requestedDays);
     return {
       title: curated.title || `Ultimate Escape to ${cleanDest}`,
       overview: curated.overview,
@@ -324,19 +329,20 @@ export const getCuratedDestinationFallback = (destKey, cleanDest, days, traveler
       currency: 'INR',
       recommendedStayArea: curated.recommendedStayArea || 'Central District',
       localTips: curated.localTips || ['Book attractions in advance', 'Use verified cabs'],
-      days: daysSlice.length > 0 ? daysSlice : generateDynamicMultiDayFallback(cleanDest, Number(days), budgetStyle),
+      days: daysSlice,
       source: 'nomadly-curated-intelligence',
     };
   }
 
+  const dynamicPlan = generateDynamicMultiDayFallback(cleanDest, requestedDays, travelersCount, budgetStyle);
   return {
-    title: `${cleanDest} Highlights & Local Trail`,
-    overview: `Experience the captivating sights, authentic dining, and cultural highlights of ${cleanDest}.`,
-    estimatedTotalBudget: 15000 * Number(days),
+    title: dynamicPlan.title,
+    overview: dynamicPlan.overview,
+    estimatedTotalBudget: dynamicPlan.estimatedTotalBudget,
     currency: 'INR',
-    recommendedStayArea: `${cleanDest} Central / Historic Quarter`,
-    localTips: ['Carry cash for local markets', 'Start early to avoid peak crowds'],
-    days: generateDynamicMultiDayFallback(cleanDest, Number(days), budgetStyle),
+    recommendedStayArea: dynamicPlan.recommendedStayArea,
+    localTips: dynamicPlan.localTips,
+    days: dynamicPlan.days,
     source: 'nomadly-dynamic-generator',
   };
 };
