@@ -66,16 +66,28 @@ export const synthesizeGeminiItinerary = async ({
   groupType = 'couple',
   refinement = '',
   customPrompt,
+  currentItinerary = null,
 }) => {
   const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!geminiApiKey) return null;
 
   const customPromptClause = customPrompt
-    ? `\nSPECIAL TRAVELER INSTRUCTION / CUSTOM PROMPT:\n"${customPrompt}"\n-> You MUST heavily tailor the itinerary, activities, food choices, locations, and pace to strictly accommodate this specific traveler request!\n`
+    ? `\nSPECIAL TRAVELER INSTRUCTION / CUSTOM PROMPT (MUST PRESERVE):\n"${customPrompt}"\n-> You MUST heavily tailor the itinerary, activities, food choices, locations, and pace to strictly accommodate this specific traveler request!\n`
     : '';
 
-  const refinementClause = refinement
-    ? `\nREFINEMENT REQUEST ON PLAN:\n"${refinement}"\n-> Adjust the itinerary specifically to satisfy this refinement.\n`
+  const isSurgicalRefine = Boolean(refinement && currentItinerary && Array.isArray(currentItinerary.days));
+  const refinementClause = isSurgicalRefine
+    ? `\nSURGICAL REFINEMENT MODE (EDIT EXISTING ITINERARY ONLY):\nThe traveler wants ONLY this specific change applied to their existing itinerary:\n"${refinement}"\n-> Keep ALL unaffected days, stops, timings, overnight stays, and all traveler filters/custom prompt ("${customPrompt || 'none'}") INTACT. Only modify what the refinement explicitly asks for.\nEXISTING ITINERARY JSON TO EDIT:\n${JSON.stringify({
+        title: currentItinerary.title,
+        overview: currentItinerary.overview,
+        estimatedTotalBudget: currentItinerary.estimatedTotalBudget,
+        currency: currentItinerary.currency || 'INR',
+        recommendedStayArea: currentItinerary.recommendedStayArea,
+        localTips: currentItinerary.localTips,
+        days: currentItinerary.days,
+      })}\n`
+    : refinement
+    ? `\nREFINEMENT REQUEST ON PLAN:\n"${refinement}"\n-> Adjust the itinerary specifically to satisfy this refinement while keeping all filters above.\n`
     : '';
 
   const originClause = departureCity

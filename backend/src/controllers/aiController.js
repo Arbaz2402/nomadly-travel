@@ -29,6 +29,7 @@ export const generateItinerary = async (req, res) => {
       groupType = 'couple',
       refinement = '',
       customPrompt = '',
+      currentItinerary = null,
     } = req.body;
 
     if (!destination || destination.trim() === '') {
@@ -58,6 +59,7 @@ export const generateItinerary = async (req, res) => {
       groupType,
       refinement: cleanRefinement,
       customPrompt: cleanCustomPrompt,
+      currentItinerary,
     });
 
     if (geminiResult && geminiResult.itinerary) {
@@ -115,6 +117,14 @@ export const generateItinerary = async (req, res) => {
           ...parsedItinerary,
           source: `google-${geminiResult.model}`,
         },
+      });
+    }
+
+    // If refining an existing itinerary and AI was temporarily unavailable, preserve existing plan instead of overwriting with generic fallback
+    if (cleanRefinement && currentItinerary && Array.isArray(currentItinerary.days)) {
+      return res.status(503).json({
+        success: false,
+        message: 'Could not refine itinerary right now. Your existing plan is preserved—please try again in a moment.',
       });
     }
 
