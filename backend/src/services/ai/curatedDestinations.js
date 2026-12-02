@@ -539,7 +539,7 @@ export const CURATED_DESTINATIONS_DATA = {
  */
 export const generateDynamicMultiDayFallback = (dest, days, travelersCount, budgetStyle) => {
   const cleanDest = dest.trim();
-  const dayCount = Math.min(Math.max(1, Number(days) || 3), 7);
+  const dayCount = Math.min(Math.max(1, Number(days) || 3), 30);
   const costMultiplier = budgetStyle === 'luxury' ? 2.2 : budgetStyle === 'budget' ? 0.6 : 1.0;
 
   const dayTemplates = [
