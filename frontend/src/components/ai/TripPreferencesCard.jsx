@@ -224,9 +224,9 @@ export const TripPreferencesCard = ({
                 onChange={(e) => setPace(e.target.value)}
                 className="w-full px-2.5 py-2 rounded-xl bg-ink-950 border border-white/10 text-white text-xs focus:outline-none focus:border-coral-500"
               >
-                <option value="relaxed">Relaxed (2–3 stops)</option>
-                <option value="balanced">Balanced (3–4 stops)</option>
-                <option value="packed">Packed (5+ stops)</option>
+                <option value="relaxed">Relaxed (2–3 places / day)</option>
+                <option value="balanced">Balanced (3–4 places / day)</option>
+                <option value="packed">Action-Packed (5+ places / day)</option>
               </select>
             </div>
           </div>
