@@ -8,6 +8,7 @@ import {
   Loader2,
   Route,
   MapPin,
+  BedDouble,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import {
@@ -131,6 +132,7 @@ export const GeneratedItineraryView = ({
       {/* Active Day Activities List */}
       {itinerary.days?.[activeDayIndex] && (() => {
         const activeDay = itinerary.days[activeDayIndex];
+        const prevDay = activeDayIndex > 0 ? itinerary.days[activeDayIndex - 1] : null;
         const totalDays = itinerary.days.length;
         const isFirstDay = activeDayIndex === 0;
         const isLastDay = activeDayIndex === totalDays - 1;
@@ -139,8 +141,18 @@ export const GeneratedItineraryView = ({
           ? (rawStay.toLowerCase().includes((itinerary.destination || '').toLowerCase()) ? rawStay : `${rawStay}, ${itinerary.destination}`)
           : '';
         const originAnchor = itinerary.departureCity || '';
-        const routeStart = isFirstDay && originAnchor ? originAnchor : stayAnchor;
-        const routeEnd = isLastDay && originAnchor ? originAnchor : stayAnchor;
+        const prevStayAnchor = prevDay?.overnightStay?.googleMapsQuery || prevDay?.overnightStay?.name || '';
+        const todayStayAnchor = activeDay.overnightStay?.googleMapsQuery || activeDay.overnightStay?.name || '';
+        const routeStart = isFirstDay && originAnchor ? originAnchor : (prevStayAnchor || stayAnchor);
+        const routeEnd = isLastDay && originAnchor ? originAnchor : (todayStayAnchor || stayAnchor);
+        const routeStartLabel = isFirstDay && originAnchor
+          ? `Start: ${originAnchor}`
+          : `Hotel: ${prevDay?.overnightStay?.name || rawStay}`;
+        const routeEndLabel = isLastDay && originAnchor
+          ? `Return: ${originAnchor}`
+          : activeDay.overnightStay?.name
+          ? `Stay: ${activeDay.overnightStay.name}`
+          : 'Return to Hotel';
         const dayRouteUrl = getGoogleMapsRouteUrl(activeDay.activities, itinerary.destination, {
           startPoint: routeStart,
           endPoint: routeEnd,
@@ -183,7 +195,7 @@ export const GeneratedItineraryView = ({
               {routeStart && (
                 <>
                   <span className="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-300 font-semibold">
-                    {isFirstDay && originAnchor ? `Start: ${originAnchor}` : `Hotel: ${rawStay}`}
+                    {routeStartLabel}
                   </span>
                   <span className="text-slate-500">→</span>
                 </>
@@ -200,7 +212,7 @@ export const GeneratedItineraryView = ({
               ))}
               {routeEnd && (
                 <span className="px-2 py-0.5 rounded-md bg-coral-500/15 text-coral-300 font-semibold">
-                  {isLastDay && originAnchor ? `Return: ${originAnchor}` : `Return to Hotel`}
+                  {routeEndLabel}
                 </span>
               )}
             </div>
@@ -279,6 +291,63 @@ export const GeneratedItineraryView = ({
               </div>
             ))}
           </div>
+
+          {/* Overnight Stay / Where to Sleep Recommendation */}
+          {activeDay.overnightStay && activeDay.overnightStay.name && (
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-ink-900/90 to-teal-500/10 border border-indigo-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
+                  <BedDouble className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-300">
+                      Overnight Stay (Night {activeDay.day})
+                    </span>
+                    {activeDay.overnightStay.type && (
+                      <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300">
+                        {activeDay.overnightStay.type}
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="text-sm font-bold text-white truncate">
+                    {activeDay.overnightStay.name}
+                  </h4>
+                  {activeDay.overnightStay.reason && (
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {activeDay.overnightStay.reason}
+                    </p>
+                  )}
+                  <div className="pt-1">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        activeDay.overnightStay.googleMapsQuery ||
+                          `${activeDay.overnightStay.name}, ${activeDay.overnightStay.area || itinerary.destination}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-semibold text-indigo-300 hover:text-white transition-all"
+                    >
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span>{activeDay.overnightStay.area || activeDay.overnightStay.name}</span>
+                      <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {activeDay.overnightStay.estimatedPricePerNight > 0 && (
+                <div className="text-left sm:text-right shrink-0">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                    Est. / Night
+                  </span>
+                  <span className="text-sm font-extrabold text-white">
+                    {formatCurrency(activeDay.overnightStay.estimatedPricePerNight, itinerary.currency)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         );
       })()}

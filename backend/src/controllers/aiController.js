@@ -53,26 +53,40 @@ export const generateItinerary = async (req, res) => {
       if (parsedItinerary.days) {
         parsedItinerary = {
           ...parsedItinerary,
-          days: parsedItinerary.days.map((day) => ({
-            ...day,
-            activities: (day.activities || []).map((act) => {
-              const exactQuery = buildExactVenueQuery(act.title, act.googleMapsQuery || act.location, cleanDest);
-              const cleanVenue = cleanVenueTitle(act.title);
-              let displayLocation = cleanVenueTitle(act.location || cleanDest);
-              if (
-                cleanVenue &&
-                !displayLocation.toLowerCase().includes(cleanVenue.toLowerCase()) &&
-                displayLocation.toLowerCase() !== cleanVenue.toLowerCase()
-              ) {
-                displayLocation = `${cleanVenue}, ${displayLocation}`;
-              }
-              return {
-                ...act,
-                location: displayLocation,
-                googleMapsQuery: exactQuery,
-              };
-            }),
-          })),
+          days: parsedItinerary.days.map((day) => {
+            const stay = day.overnightStay && day.overnightStay.name
+              ? {
+                  ...day.overnightStay,
+                  googleMapsQuery: buildExactVenueQuery(
+                    day.overnightStay.name,
+                    day.overnightStay.googleMapsQuery || day.overnightStay.area,
+                    cleanDest
+                  ),
+                }
+              : null;
+
+            return {
+              ...day,
+              overnightStay: stay,
+              activities: (day.activities || []).map((act) => {
+                const exactQuery = buildExactVenueQuery(act.title, act.googleMapsQuery || act.location, cleanDest);
+                const cleanVenue = cleanVenueTitle(act.title);
+                let displayLocation = cleanVenueTitle(act.location || cleanDest);
+                if (
+                  cleanVenue &&
+                  !displayLocation.toLowerCase().includes(cleanVenue.toLowerCase()) &&
+                  displayLocation.toLowerCase() !== cleanVenue.toLowerCase()
+                ) {
+                  displayLocation = `${cleanVenue}, ${displayLocation}`;
+                }
+                return {
+                  ...act,
+                  location: displayLocation,
+                  googleMapsQuery: exactQuery,
+                };
+              }),
+            };
+          }),
         };
       }
 
