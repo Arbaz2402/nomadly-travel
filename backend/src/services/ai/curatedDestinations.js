@@ -700,10 +700,27 @@ export const generateDynamicMultiDayFallback = (dest, days, travelersCount, budg
       `Carry cash for local artisan vendors, street food stalls, and regional transport.`,
       `Early morning hours (8 AM - 10 AM) are ideal for crowd-free photography and peaceful temple/nature visits.`,
     ],
-    days: dayTemplates.slice(0, dayCount).map((template, idx) => ({
-      day: idx + 1,
-      title: `Day ${idx + 1}: ${template.title}`,
-      activities: template.activities,
-    })),
+    days: Array.from({ length: dayCount }, (_, idx) => {
+      const template =
+        idx === dayCount - 1 && dayCount > 1
+          ? dayTemplates[dayTemplates.length - 1]
+          : dayTemplates[idx % (dayTemplates.length - 1)];
+      return {
+        day: idx + 1,
+        title: `Day ${idx + 1}: ${template.title}`,
+        activities: template.activities,
+        overnightStay:
+          idx < dayCount - 1
+            ? {
+                name: `${cleanDest} Heritage Stay / Boutique Resort`,
+                area: `${cleanDest} Central`,
+                type: budgetStyle === 'luxury' ? 'Luxury Resort' : budgetStyle === 'budget' ? 'Homestay' : 'Boutique Hotel',
+                estimatedPricePerNight: Math.round(3500 * costMultiplier),
+                googleMapsQuery: `Hotels in ${cleanDest}, India`,
+                reason: 'Centrally located for evening rest and next morning departure.',
+              }
+            : null,
+      };
+    }),
   };
 };

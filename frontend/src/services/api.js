@@ -288,7 +288,7 @@ export class ApiClient {
     return this.request('/ai/generate-itinerary', {
       method: 'POST',
       body: JSON.stringify(payload),
-      timeout: 60000,
+      timeout: 90000,
     });
   }
 
