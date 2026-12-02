@@ -45,6 +45,7 @@ export const useAITripPlanner = () => {
 
     try {
       setGenerating(true);
+      const isRefinement = Boolean(refinementText.trim() && itinerary);
       const res = await ApiClient.generateAIItinerary({
         destination: destination.trim(),
         departureCity: departureCity.trim(),
@@ -59,13 +60,20 @@ export const useAITripPlanner = () => {
         interests: selectedInterests,
         customPrompt: customPrompt.trim(),
         refinement: refinementText.trim(),
+        ...(isRefinement ? { currentItinerary: itinerary } : {}),
       });
 
       if (res.success && res.data) {
         setItinerary(res.data);
-        setActiveDayIndex(0);
+        if (!isRefinement) {
+          setActiveDayIndex(0);
+        } else {
+          setActiveDayIndex((prev) =>
+            Math.min(prev, Math.max(0, (res.data.days?.length || 1) - 1))
+          );
+        }
         showToast(
-          refinementText ? 'Itinerary refined!' : 'Itinerary generated!',
+          isRefinement ? 'Itinerary refined!' : 'Itinerary generated!',
           'success'
         );
       }
