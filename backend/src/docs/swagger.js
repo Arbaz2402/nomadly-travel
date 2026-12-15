@@ -1,6 +1,5 @@
 /**
- * NOMADLY Travel Platform — Complete OpenAPI 3.0.3 Specification
- * Comprehensive documentation for all backend REST API endpoints
+ * NOMADLY Travel Platform — OpenAPI 3.0.3 Specification
  */
 
 export const swaggerSpec = {
@@ -9,18 +8,18 @@ export const swaggerSpec = {
     title: 'NOMADLY Travel Platform REST API',
     version: '1.0.0',
     description: `
-**NOMADLY** is a collaborative travel planner, expense splitting, and journey organizer platform.
-This interactive Swagger documentation details the available API endpoints across:
-- **Authentication & Profiles** (Firebase Identity + JWT Auth)
-- **Trip Planner Engine** (Multi-day itinerary synthesis & export to My Journeys)
-- **My Journeys Workspace** (Collaborative Itinerary Builder, Split Ledger, Document Vault, Activity Logs)
-- **Currency & Cash Tools** (Live market FX rates & historical trends)
-- **Admin Governance** (User Roles, Journey Metrics, Audit Logs)
+**NOMADLY** is a collaborative travel planner, expense splitter, and travel utilities platform.
+This interactive Swagger documentation details all active API endpoints across:
+- **Authentication & Profile** (Firebase Auth + JWT fallback, profile preferences)
+- **Trip Planner Engine** (1–30 day route-ordered itinerary synthesis, overnight stays, inline refinement, activity swap, and export to My Journeys)
+- **Currency & Cash Tools** (Live market FX rates, historical pair trends, and currency conversion)
+- **My Journeys Workspace** (Trips CRUD, itinerary builder, multi-currency expenses, debt settlement, email reminders, Open-Meteo 7-day weather, collaborators, document vault, and activity logs)
+- **Admin Governance** (Platform KPIs, user role/suspension management, and security audit logs)
     `,
     contact: {
-      name: 'NOMADLY Platform Engineering',
+      name: 'NOMADLY',
       url: 'https://nomadly-travel.netlify.app',
-      email: 'engineering@nomadly-travel.com',
+      email: 'support@nomadly.travel',
     },
     license: {
       name: 'MIT',
@@ -38,18 +37,18 @@ This interactive Swagger documentation details the available API endpoints acros
     },
   ],
   tags: [
-    { name: 'Authentication & Profile', description: 'User authentication and Firebase token exchange' },
-    { name: 'Trip Planner Engine', description: 'Day-by-day itinerary synthesis & export into Journey workspaces' },
-    { name: 'My Journeys (Trips)', description: 'Collaborative travel planner, itinerary items, expense splitting, and documents vault' },
-    { name: 'Admin Governance', description: 'User management, journey metrics, and audit logs' },
+    { name: 'Authentication & Profile', description: 'User authentication, profile settings, and demo login' },
+    { name: 'Trip Planner Engine', description: '1–30 day route-ordered itinerary generation, refinement, activity swap, and export' },
+    { name: 'Currency & Cash Tools', description: 'Live FX rates, historical pair trends, and currency conversion' },
+    { name: 'My Journeys (Trips)', description: 'Collaborative trips, itinerary items, weather, expenses, settlements, collaborators, and documents' },
+    { name: 'Admin Governance', description: 'User management, journey KPIs, and security audit logs' },
   ],
   components: {
     securitySchemes: {
       BearerAuth: {
         type: 'http',
         scheme: 'bearer',
-        bearerFormat: 'JWT',
-        description: 'Supply your JWT access token or Firebase ID token in the Authorization header as: `Bearer <token>`',
+        bearerFormat: 'JWT / Firebase ID Token',
       },
     },
     schemas: {
@@ -57,140 +56,22 @@ This interactive Swagger documentation details the available API endpoints acros
         type: 'object',
         properties: {
           success: { type: 'boolean', example: false },
-          message: { type: 'string', example: 'Descriptive error message' },
+          message: { type: 'string', example: 'Unauthorized access.' },
         },
       },
       User: {
         type: 'object',
         properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b891' },
-          email: { type: 'string', example: 'traveler@nomadly.com' },
-          firstName: { type: 'string', example: 'Arbaz' },
-          lastName: { type: 'string', example: 'Kaladiya' },
-          role: { type: 'string', enum: ['customer', 'admin'], example: 'customer' },
-          avatar: { type: 'string', example: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100' },
-          loyaltyPoints: { type: 'number', example: 1250 },
-          savedTravelers: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                _id: { type: 'string', example: '663f10a8b92d8f0012a4b892' },
-                title: { type: 'string', example: 'Mr' },
-                firstName: { type: 'string', example: 'John' },
-                lastName: { type: 'string', example: 'Doe' },
-                gender: { type: 'string', example: 'male' },
-              },
-            },
-          },
-        },
-      },
-      FlightOffer: {
-        type: 'object',
-        properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b893' },
-          flightNumber: { type: 'string', example: 'AI-842' },
-          airline: { type: 'string', example: 'Air India' },
-          originCity: { type: 'string', example: 'Mumbai' },
-          originCode: { type: 'string', example: 'BOM' },
-          destinationCity: { type: 'string', example: 'Delhi' },
-          destinationCode: { type: 'string', example: 'DEL' },
-          departureTime: { type: 'string', format: 'date-time', example: '2026-11-20T08:30:00Z' },
-          arrivalTime: { type: 'string', format: 'date-time', example: '2026-11-20T10:45:00Z' },
-          totalDurationMinutes: { type: 'number', example: 135 },
-          cabinClass: { type: 'string', example: 'economy' },
-          availableSeats: { type: 'number', example: 18 },
-          pricing: {
+          _id: { type: 'string' },
+          displayName: { type: 'string', example: 'Aarav Sharma' },
+          email: { type: 'string', example: 'traveler@nomadly.travel' },
+          role: { type: 'string', enum: ['customer', 'admin'] },
+          isSuspended: { type: 'boolean', example: false },
+          preferences: {
             type: 'object',
             properties: {
               currency: { type: 'string', example: 'INR' },
-              baseFare: { type: 'number', example: 4850 },
-              taxesAndFees: { type: 'number', example: 873 },
-              totalPayable: { type: 'number', example: 5723 },
-            },
-          },
-        },
-      },
-      Hotel: {
-        type: 'object',
-        properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b894' },
-          name: { type: 'string', example: 'The Oberoi Udaivilas, Udaipur' },
-          city: { type: 'string', example: 'Udaipur' },
-          starRating: { type: 'number', example: 5 },
-          rating: { type: 'number', example: 9.8 },
-          featuredPhoto: { type: 'string', example: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800' },
-          cheapestPrice: { type: 'number', example: 18500 },
-          amenities: { type: 'array', items: { type: 'string' }, example: ['Infinity Pool', 'Ayurvedic Spa', 'Free High-Speed Wi-Fi', 'Lake Views'] },
-        },
-      },
-      Experience: {
-        type: 'object',
-        properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b895' },
-          title: { type: 'string', example: 'Grand Island Scuba Diving & Dolphin Cruise' },
-          category: { type: 'string', example: 'water_sports' },
-          destinationCity: { type: 'string', example: 'Goa' },
-          durationHours: { type: 'number', example: 6 },
-          pricePerPerson: { type: 'number', example: 2850 },
-          rating: { type: 'number', example: 4.9 },
-          reviewsCount: { type: 'number', example: 480 },
-          featuredPhoto: { type: 'string', example: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800' },
-          highlights: {
-            type: 'array',
-            items: { type: 'string' },
-            example: ['PADI certified underwater dive instructor', 'Complimentary 4K underwater video'],
-          },
-        },
-      },
-      VacationPackage: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', example: 'pkg-goa-3n' },
-          title: { type: 'string', example: 'Goa Exclusive 3N Getaway' },
-          destinationCity: { type: 'string', example: 'Goa' },
-          originCity: { type: 'string', example: 'New Delhi' },
-          nights: { type: 'number', example: 3 },
-          discountPercent: { type: 'number', example: 15 },
-          pricing: {
-            type: 'object',
-            properties: {
-              originalTotal: { type: 'number', example: 29800 },
-              packagePrice: { type: 'number', example: 25330 },
-              savings: { type: 'number', example: 4470 },
-              perPerson: { type: 'number', example: 12665 },
-              currency: { type: 'string', example: 'INR' },
-            },
-          },
-          perks: {
-            type: 'array',
-            items: { type: 'string' },
-            example: ['Daily Champagne Breakfast', 'Private Airport Transfers in AC SUV'],
-          },
-        },
-      },
-      Booking: {
-        type: 'object',
-        properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b896' },
-          bookingReference: { type: 'string', example: 'NMD-FL-839210' },
-          travelCategory: { type: 'string', enum: ['flight', 'hotel', 'experience', 'package'], example: 'flight' },
-          bookingStatus: { type: 'string', enum: ['confirmed', 'cancelled', 'completed'], example: 'confirmed' },
-          paymentStatus: { type: 'string', enum: ['paid', 'pending', 'refunded'], example: 'paid' },
-          contactInfo: {
-            type: 'object',
-            properties: {
-              email: { type: 'string', example: 'traveler@nomadly.com' },
-              phone: { type: 'string', example: '+919876543210' },
-            },
-          },
-          pricing: {
-            type: 'object',
-            properties: {
-              baseFare: { type: 'number', example: 4850 },
-              taxesAndFees: { type: 'number', example: 873 },
-              totalPayable: { type: 'number', example: 5723 },
-              currency: { type: 'string', example: 'INR' },
+              notificationsEnabled: { type: 'boolean', example: true },
             },
           },
         },
@@ -198,23 +79,22 @@ This interactive Swagger documentation details the available API endpoints acros
       Trip: {
         type: 'object',
         properties: {
-          _id: { type: 'string', example: '663f10a8b92d8f0012a4b897' },
-          title: { type: 'string', example: 'South India Coastal Escapes' },
-          destination: { type: 'string', example: 'Goa' },
-          startDate: { type: 'string', format: 'date', example: '2026-11-20' },
-          endDate: { type: 'string', format: 'date', example: '2026-11-25' },
-          travelersCount: { type: 'number', example: 2 },
+          _id: { type: 'string' },
+          title: { type: 'string', example: 'Wayanad, Coorg & Kabini Road Trip' },
+          destination: { type: 'string', example: 'Coorg' },
+          additionalDestinations: { type: 'array', items: { type: 'string' } },
+          startDate: { type: 'string', format: 'date' },
+          endDate: { type: 'string', format: 'date' },
+          travelersCount: { type: 'integer', example: 4 },
+          currency: { type: 'string', example: 'INR' },
+          status: { type: 'string', enum: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'] },
           budget: {
             type: 'object',
             properties: {
-              totalBudget: { type: 'number', example: 60000 },
+              totalBudget: { type: 'number', example: 85000 },
               currency: { type: 'string', example: 'INR' },
-              allocatedTransport: { type: 'number', example: 20000 },
-              allocatedStay: { type: 'number', example: 30000 },
-              allocatedActivities: { type: 'number', example: 10000 },
             },
           },
-          status: { type: 'string', enum: ['draft', 'upcoming', 'ongoing', 'completed'], example: 'upcoming' },
         },
       },
     },
@@ -226,33 +106,18 @@ This interactive Swagger documentation details the available API endpoints acros
     '/auth/me': {
       get: {
         tags: ['Authentication & Profile'],
-        summary: 'Get currently authenticated user profile',
-        description: 'Returns profile details, saved travelers, preferences, and loyalty status for the session bearer token.',
+        summary: 'Get authenticated user profile',
         security: [{ BearerAuth: [] }],
         responses: {
-          200: {
-            description: 'User profile retrieved successfully',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    success: { type: 'boolean', example: true },
-                    user: { $ref: '#/components/schemas/User' },
-                  },
-                },
-              },
-            },
-          },
-          401: { description: 'Missing or expired Bearer token' },
+          200: { description: 'User profile retrieved' },
+          401: { description: 'Unauthorized' },
         },
       },
     },
     '/auth/profile': {
       put: {
         tags: ['Authentication & Profile'],
-        summary: 'Update personal profile details',
-        description: 'Update user first name, last name, phone number, and notification preferences.',
+        summary: 'Update user profile & preferences',
         security: [{ BearerAuth: [] }],
         requestBody: {
           required: true,
@@ -261,9 +126,15 @@ This interactive Swagger documentation details the available API endpoints acros
               schema: {
                 type: 'object',
                 properties: {
-                  firstName: { type: 'string', example: 'Arbaz' },
-                  lastName: { type: 'string', example: 'Kaladiya' },
-                  phone: { type: 'string', example: '+919876543210' },
+                  displayName: { type: 'string' },
+                  phoneNumber: { type: 'string' },
+                  preferences: {
+                    type: 'object',
+                    properties: {
+                      currency: { type: 'string', example: 'INR' },
+                      notificationsEnabled: { type: 'boolean' },
+                    },
+                  },
                 },
               },
             },
@@ -271,73 +142,19 @@ This interactive Swagger documentation details the available API endpoints acros
         },
         responses: {
           200: { description: 'Profile updated successfully' },
-          400: { description: 'Validation error' },
-          401: { description: 'Unauthorized' },
-        },
-      },
-    },
-    '/auth/travelers': {
-      post: {
-        tags: ['Authentication & Profile'],
-        summary: 'Add a saved companion traveler',
-        description: 'Save frequent co-travelers (friends, spouse, children) for 1-click checkout autofill.',
-        security: [{ BearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                required: ['firstName', 'lastName'],
-                properties: {
-                  title: { type: 'string', enum: ['Mr', 'Mrs', 'Ms', 'Master'], example: 'Mr' },
-                  firstName: { type: 'string', example: 'Aayan' },
-                  lastName: { type: 'string', example: 'Kaladiya' },
-                  gender: { type: 'string', enum: ['male', 'female', 'other'], example: 'male' },
-                  dateOfBirth: { type: 'string', format: 'date', example: '1998-05-14' },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          201: { description: 'Companion traveler saved successfully' },
-          400: { description: 'Invalid companion data' },
-        },
-      },
-    },
-    '/auth/travelers/{travelerId}': {
-      delete: {
-        tags: ['Authentication & Profile'],
-        summary: 'Delete a saved companion traveler',
-        security: [{ BearerAuth: [] }],
-        parameters: [
-          {
-            name: 'travelerId',
-            in: 'path',
-            required: true,
-            schema: { type: 'string' },
-            example: '663f10a8b92d8f0012a4b892',
-          },
-        ],
-        responses: {
-          200: { description: 'Traveler deleted successfully' },
-          404: { description: 'Traveler not found' },
         },
       },
     },
     '/auth/demo-login': {
       post: {
         tags: ['Authentication & Profile'],
-        summary: 'Instant 1-Click Demo Login',
-        description: 'Enables immediate evaluation by issuing a signed session token for Traveler or Admin demo personas.',
+        summary: 'Sign in with demo Traveler or Admin account',
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['role'],
                 properties: {
                   role: { type: 'string', enum: ['customer', 'admin'], example: 'customer' },
                 },
@@ -346,33 +163,19 @@ This interactive Swagger documentation details the available API endpoints acros
           },
         },
         responses: {
-          200: {
-            description: 'Authentication token issued',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    success: { type: 'boolean', example: true },
-                    token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' },
-                    user: { $ref: '#/components/schemas/User' },
-                  },
-                },
-              },
-            },
-          },
+          200: { description: 'Returns JWT token and user profile' },
         },
       },
     },
 
     // -------------------------------------------------------------
-    // AI SMART PLANNER
+    // TRIP PLANNER ENGINE
     // -------------------------------------------------------------
     '/ai/generate-itinerary': {
       post: {
-        tags: ['AI Smart Planner'],
-        summary: 'Synthesize custom multi-day itinerary',
-        description: 'Generates structured day-by-day plans with real spots, timings, budget estimations, and matched hotels.',
+        tags: ['Trip Planner Engine'],
+        summary: 'Generate or surgically refine a 1–30 day personalized itinerary',
+        description: 'Generates a route-ordered itinerary anchored to departureCity and overnight stays, or refines an existing itinerary when currentItinerary + refinement are provided.',
         requestBody: {
           required: true,
           content: {
@@ -381,33 +184,35 @@ This interactive Swagger documentation details the available API endpoints acros
                 type: 'object',
                 required: ['destination'],
                 properties: {
-                  destination: { type: 'string', example: 'Goa' },
-                  days: { type: 'number', default: 3, example: 3 },
-                  travelersCount: { type: 'number', default: 2, example: 2 },
-                  budgetStyle: { type: 'string', enum: ['budget', 'moderate', 'luxury'], default: 'moderate', example: 'moderate' },
-                  interests: { type: 'array', items: { type: 'string' }, example: ['sightseeing', 'culture', 'food'] },
-                  customPrompt: {
-                    type: 'string',
-                    example: 'Focus on authentic vegetarian food, stroller-friendly paths, and sunset dining',
-                    description: 'Custom prompt or special requirements for Gemini AI to personalize the itinerary',
-                  },
+                  destination: { type: 'string', example: 'Wayanad, Coorg, Kabini' },
+                  departureCity: { type: 'string', example: 'Bangalore' },
+                  stayLocation: { type: 'string', example: 'Madikeri' },
+                  days: { type: 'integer', minimum: 1, maximum: 30, example: 10 },
+                  travelersCount: { type: 'integer', example: 4 },
+                  budgetStyle: { type: 'string', enum: ['budget', 'moderate', 'luxury'], example: 'moderate' },
+                  transportMode: { type: 'string', enum: ['car', 'cab', 'train_local', 'flight_cab', 'bike'], example: 'car' },
+                  pace: { type: 'string', enum: ['relaxed', 'balanced', 'packed'], example: 'relaxed' },
+                  foodPreference: { type: 'string', enum: ['any', 'veg', 'jain', 'nonveg', 'halal'], example: 'any' },
+                  groupType: { type: 'string', enum: ['solo', 'couple', 'family_kids', 'friends', 'elderly'], example: 'family_kids' },
+                  interests: { type: 'array', items: { type: 'string' }, example: ['sightseeing', 'food'] },
+                  customPrompt: { type: 'string' },
+                  refinement: { type: 'string' },
+                  currentItinerary: { type: 'object', description: 'Existing itinerary JSON for surgical refinement' },
                 },
               },
             },
           },
         },
         responses: {
-          200: {
-            description: 'Generated itinerary schema',
-          },
+          200: { description: 'Generated or refined itinerary with per-day stops, transit notes, and overnightStay recommendations' },
+          503: { description: 'Refinement temporarily unavailable; existing plan preserved' },
         },
       },
     },
     '/ai/export-to-journey': {
       post: {
-        tags: ['AI Smart Planner'],
-        summary: '1-Click Export AI Itinerary into My Journeys',
-        description: 'Creates a real Trip record and inserts each synthesized activity as an interactive ItineraryItem.',
+        tags: ['Trip Planner Engine'],
+        summary: 'Export generated itinerary into My Journeys workspace',
         security: [{ BearerAuth: [] }],
         requestBody: {
           required: true,
@@ -415,39 +220,118 @@ This interactive Swagger documentation details the available API endpoints acros
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['destination', 'days'],
                 properties: {
-                  title: { type: 'string', example: 'Goa Coastal Getaway & Scuba' },
-                  destination: { type: 'string', example: 'Goa' },
+                  title: { type: 'string' },
+                  destination: { type: 'string' },
                   days: { type: 'array', items: { type: 'object' } },
-                  travelersCount: { type: 'number', example: 2 },
-                  estimatedTotalBudget: { type: 'number', example: 45000 },
+                  travelersCount: { type: 'integer' },
+                  estimatedTotalBudget: { type: 'number' },
                 },
               },
             },
           },
         },
         responses: {
-          201: {
-            description: 'Itinerary exported and Trip created',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    success: { type: 'boolean', example: true },
-                    data: {
-                      type: 'object',
-                      properties: {
-                        tripId: { type: 'string', example: '663f10a8b92d8f0012a4b897' },
-                        itemsCount: { type: 'number', example: 8 },
-                      },
-                    },
-                  },
+          201: { description: 'Journey workspace created and populated with itinerary items' },
+        },
+      },
+    },
+    '/ai/modify-activity': {
+      post: {
+        tags: ['Trip Planner Engine'],
+        summary: 'Replace a single itinerary activity using natural-language instructions',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['userPrompt'],
+                properties: {
+                  destination: { type: 'string' },
+                  currentActivity: { type: 'object' },
+                  userPrompt: { type: 'string', example: 'Replace with a peaceful sunset café' },
+                  dayTitle: { type: 'string' },
+                  stayLocation: { type: 'string' },
+                  existingActivities: { type: 'array', items: { type: 'string' } },
                 },
               },
             },
           },
+        },
+        responses: {
+          200: { description: 'Replacement activity suggestion' },
+        },
+      },
+    },
+
+    // -------------------------------------------------------------
+    // CURRENCY & CASH TOOLS
+    // -------------------------------------------------------------
+    '/currency/rates': {
+      get: {
+        tags: ['Currency & Cash Tools'],
+        summary: 'Get live exchange rates for a base currency',
+        parameters: [
+          { name: 'base', in: 'query', schema: { type: 'string', default: 'USD' } },
+          { name: 'refresh', in: 'query', schema: { type: 'boolean', default: false } },
+        ],
+        responses: {
+          200: { description: 'Live FX rates matrix' },
+          400: { description: 'Invalid currency code' },
+        },
+      },
+    },
+    '/currency/pair': {
+      get: {
+        tags: ['Currency & Cash Tools'],
+        summary: 'Get live currency pair quote and historical trend data',
+        parameters: [
+          { name: 'from', in: 'query', schema: { type: 'string', default: 'EUR' } },
+          { name: 'to', in: 'query', schema: { type: 'string', default: 'INR' } },
+          { name: 'range', in: 'query', schema: { type: 'string', enum: ['1d', '5d', '1mo', '1y'], default: '1mo' } },
+          { name: 'refresh', in: 'query', schema: { type: 'boolean', default: false } },
+        ],
+        responses: {
+          200: { description: 'Pair quote, inverseRate, changePercent, and chart history' },
+        },
+      },
+    },
+    '/currency/convert': {
+      get: {
+        tags: ['Currency & Cash Tools'],
+        summary: 'Convert an amount between two currencies (GET)',
+        parameters: [
+          { name: 'amount', in: 'query', required: true, schema: { type: 'number', example: 100 } },
+          { name: 'from', in: 'query', required: true, schema: { type: 'string', example: 'USD' } },
+          { name: 'to', in: 'query', required: true, schema: { type: 'string', example: 'INR' } },
+        ],
+        responses: {
+          200: { description: 'Converted amount and rate' },
+        },
+      },
+      post: {
+        tags: ['Currency & Cash Tools'],
+        summary: 'Convert an amount between two currencies (POST)',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['amount', 'from', 'to'],
+                properties: {
+                  amount: { type: 'number', example: 100 },
+                  from: { type: 'string', example: 'USD' },
+                  to: { type: 'string', example: 'INR' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Converted amount and rate' },
         },
       },
     },
@@ -459,12 +343,14 @@ This interactive Swagger documentation details the available API endpoints acros
       get: {
         tags: ['My Journeys (Trips)'],
         summary: 'Get user journeys',
-        description: 'Returns all journeys where user is owner, editor, or viewer.',
         security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' } },
+          { name: 'status', in: 'query', schema: { type: 'string' } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['newest', 'date_desc'] } },
+        ],
         responses: {
-          200: {
-            description: 'List of trips with collaborator counts and budget progress',
-          },
+          200: { description: 'List of journeys and summary metrics' },
         },
       },
       post: {
@@ -475,211 +361,331 @@ This interactive Swagger documentation details the available API endpoints acros
           required: true,
           content: {
             'application/json': {
-              schema: {
-                type: 'object',
-                required: ['title', 'destination', 'startDate', 'endDate'],
-                properties: {
-                  title: { type: 'string', example: 'South India Coastal Escapes' },
-                  destination: { type: 'string', example: 'Goa' },
-                  startDate: { type: 'string', format: 'date', example: '2026-11-20' },
-                  endDate: { type: 'string', format: 'date', example: '2026-11-25' },
-                  travelersCount: { type: 'number', default: 2, example: 2 },
-                  budget: {
-                    type: 'object',
-                    properties: {
-                      totalBudget: { type: 'number', example: 60000 },
-                    },
-                  },
-                },
-              },
+              schema: { $ref: '#/components/schemas/Trip' },
             },
           },
         },
         responses: {
-          201: { description: 'Journey created successfully' },
+          201: { description: 'Journey created' },
         },
       },
     },
     '/trips/{id}': {
       get: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Get full journey workspace by ID',
-        description: 'Returns trip metadata, itinerary timeline, collaborators, budget ledger, and attached documents.',
+        summary: 'Get journey details',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' }, example: '663f10a8b92d8f0012a4b897' },
-        ],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
-          200: { description: 'Full journey workspace payload' },
-          403: { description: 'Insufficient collaborator role' },
-          404: { description: 'Trip not found' },
+          200: { description: 'Journey workspace data' },
+          403: { description: 'Access denied' },
         },
       },
       put: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Update journey settings & dates',
+        summary: 'Update journey details, status, dates, or packing list',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
-        requestBody: {
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  title: { type: 'string', example: 'Updated Trip Title' },
-                  destination: { type: 'string', example: 'Goa & Gokarna' },
-                },
-              },
-            },
-          },
-        },
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
-          200: { description: 'Trip updated successfully' },
+          200: { description: 'Journey updated' },
         },
       },
       delete: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Delete journey',
+        summary: 'Delete a journey (Owner only)',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
-          200: { description: 'Trip deleted successfully' },
+          200: { description: 'Journey deleted' },
         },
       },
     },
     '/trips/{id}/itinerary': {
       get: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Get chronological itinerary items for journey',
+        summary: 'Get grouped daily itinerary & conflict warnings',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
-        responses: {
-          200: { description: 'List of scheduled itinerary activities' },
-        },
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Grouped itinerary and warnings' } },
       },
       post: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Add an activity or booking to itinerary',
+        summary: 'Add an activity to the itinerary',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 201: { description: 'Itinerary item added' } },
+      },
+    },
+    '/trips/{id}/itinerary/{itemId}': {
+      put: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Update an itinerary activity',
         security: [{ BearerAuth: [] }],
         parameters: [
           { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'itemId', in: 'path', required: true, schema: { type: 'string' } },
         ],
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                required: ['title', 'date'],
-                properties: {
-                  title: { type: 'string', example: 'Scuba Diving at Grande Island' },
-                  category: { type: 'string', enum: ['flight', 'hotel', 'sightseeing', 'activities', 'restaurant', 'shopping'], example: 'activities' },
-                  date: { type: 'string', format: 'date', example: '2026-11-21' },
-                  startTime: { type: 'string', example: '09:00' },
-                  endTime: { type: 'string', example: '13:00' },
-                  estimatedCost: { type: 'number', example: 2850 },
-                  location: {
-                    type: 'object',
-                    properties: {
-                      name: { type: 'string', example: 'Sinquerim Jetty' },
-                      city: { type: 'string', example: 'Goa' },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          201: { description: 'Itinerary item created' },
-        },
+        responses: { 200: { description: 'Itinerary item updated' } },
+      },
+      delete: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Delete an itinerary activity',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'itemId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Itinerary item deleted' } },
+      },
+    },
+    '/trips/{id}/itinerary/reorder': {
+      patch: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Reorder itinerary activities',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Itinerary reordered' } },
       },
     },
     '/trips/{id}/expenses': {
       get: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Get trip budget expenses and ledger',
+        summary: 'Get trip expenses',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
-        responses: {
-          200: { description: 'All logged expenses and allocation breakdown' },
-        },
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Expenses list and category breakdown' } },
       },
       post: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Log a new shared expense',
+        summary: 'Record a multi-currency trip expense',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 201: { description: 'Expense recorded' } },
+      },
+    },
+    '/trips/{id}/expenses/{expenseId}': {
+      put: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Update a trip expense',
         security: [{ BearerAuth: [] }],
         parameters: [
           { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'expenseId', in: 'path', required: true, schema: { type: 'string' } },
         ],
+        responses: { 200: { description: 'Expense updated' } },
+      },
+      delete: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Delete a trip expense',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'expenseId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Expense deleted' } },
+      },
+    },
+    '/trips/{id}/settlement': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Get net balances and debt-minimized settlement plan',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Member balances and suggested settlement transfers' } },
+      },
+    },
+    '/trips/{id}/settlement/settle': {
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Mark an expense share as settled or unsettled',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Settlement state updated' } },
+      },
+    },
+    '/trips/{id}/settlement/notify': {
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Send a settlement reminder email with optional custom message',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['title', 'amount'],
+                required: ['debtorEmail', 'amount'],
                 properties: {
-                  title: { type: 'string', example: 'Dinner at Fisherman’s Wharf' },
-                  amount: { type: 'number', example: 3400 },
-                  category: { type: 'string', enum: ['transport', 'stay', 'food', 'activities', 'shopping', 'other'], example: 'food' },
-                  paidBy: { type: 'string', example: 'Arbaz' },
+                  debtorName: { type: 'string' },
+                  debtorEmail: { type: 'string', format: 'email' },
+                  creditorName: { type: 'string' },
+                  amount: { type: 'number', example: 1500 },
+                  customMessage: { type: 'string' },
                 },
               },
             },
           },
         },
         responses: {
-          201: { description: 'Expense recorded' },
+          200: { description: 'Reminder email dispatched' },
+          400: { description: 'Missing email or invalid amount' },
         },
+      },
+    },
+    '/trips/{id}/analytics': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Get journey budget utilization and spending analytics',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Journey analytics summary' } },
+      },
+    },
+    '/trips/{id}/weather': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Get 7-day Open-Meteo weather forecast and packing alerts for trip destination',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'destination', in: 'query', schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: '7-day forecast with rainAlert and coldAlert flags' } },
       },
     },
     '/trips/{id}/participants': {
       get: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Get travel companions & collaborators',
+        summary: 'List journey collaborators and pending invitations',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
-        responses: {
-          200: { description: 'List of trip participants with roles and invite statuses' },
-        },
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Participants list' } },
       },
       post: {
         tags: ['My Journeys (Trips)'],
-        summary: 'Invite companion to journey by email',
+        summary: 'Invite a collaborator via email',
         security: [{ BearerAuth: [] }],
-        parameters: [
-          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-        ],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 201: { description: 'Invitation sent with pending status' } },
+      },
+    },
+    '/trips/{id}/invitation/respond': {
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Accept or decline a journey invitation',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['name', 'email'],
+                required: ['action'],
                 properties: {
-                  name: { type: 'string', example: 'Sarah Jenkins' },
-                  email: { type: 'string', example: 'sarah@example.com' },
-                  role: { type: 'string', enum: ['editor', 'viewer'], default: 'editor', example: 'editor' },
+                  action: { type: 'string', enum: ['accept', 'decline'] },
                 },
               },
             },
           },
         },
+        responses: { 200: { description: 'Invitation response recorded' } },
+      },
+    },
+    '/trips/{id}/participants/{participantId}/resend': {
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Resend invitation email to a pending collaborator (Owner only)',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'participantId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Invitation resent' } },
+      },
+    },
+    '/trips/{id}/participants/{participantId}': {
+      put: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Update collaborator role (Owner only)',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'participantId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Collaborator role updated' } },
+      },
+      delete: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Remove a collaborator (Owner only)',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'participantId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Collaborator removed' } },
+      },
+    },
+    '/trips/{id}/leave': {
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Voluntarily leave a shared journey (non-owner)',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         responses: {
-          201: { description: 'Invitation sent with pending status' },
+          200: { description: 'Left journey' },
+          400: { description: 'Owners cannot leave their own journey' },
         },
+      },
+    },
+    '/trips/{id}/documents': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'List private journey documents',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Documents list' } },
+      },
+      post: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Upload a travel document (PDF or image)',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 201: { description: 'Document uploaded' } },
+      },
+    },
+    '/trips/{id}/documents/{docId}/download': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Download or preview a journey document',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'docId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Document payload' } },
+      },
+    },
+    '/trips/{id}/documents/{docId}': {
+      delete: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Delete a journey document',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'docId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Document deleted' } },
+      },
+    },
+    '/trips/{id}/activity-logs': {
+      get: {
+        tags: ['My Journeys (Trips)'],
+        summary: 'Get chronological activity log for a journey',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Activity logs' } },
       },
     },
 
@@ -707,11 +713,34 @@ This interactive Swagger documentation details the available API endpoints acros
           { name: 'search', in: 'query', schema: { type: 'string' } },
           { name: 'role', in: 'query', schema: { type: 'string', enum: ['customer', 'admin'] } },
         ],
-        responses: {
-          200: { description: 'Paginated user accounts directory' },
-        },
+        responses: { 200: { description: 'Paginated user accounts directory' } },
+      },
+    },
+    '/admin/users/{id}/suspend': {
+      put: {
+        tags: ['Admin Governance'],
+        summary: 'Toggle user suspension status',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'User suspension status updated' } },
+      },
+    },
+    '/admin/users/{id}/role': {
+      put: {
+        tags: ['Admin Governance'],
+        summary: 'Update a user role (customer / admin)',
+        security: [{ BearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'User role updated' } },
+      },
+    },
+    '/admin/audit-logs': {
+      get: {
+        tags: ['Admin Governance'],
+        summary: 'List platform security audit logs',
+        security: [{ BearerAuth: [] }],
+        responses: { 200: { description: 'Recent audit logs' } },
       },
     },
   },
 };
-

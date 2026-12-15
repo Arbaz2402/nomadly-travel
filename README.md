@@ -3,7 +3,7 @@
 [![Production App](https://img.shields.io/badge/Production-Live%20on%20Netlify-00C7B7?style=for-the-badge&logo=netlify)](https://nomadly-travel.netlify.app)
 [![API Server](https://img.shields.io/badge/Backend%20API-Live%20on%20Render-success?style=for-the-badge&logo=render)](https://nomadly-travel.onrender.com)
 [![CI Quality Pipeline](https://img.shields.io/badge/CI%2FCD-Passing-brightgreen?style=for-the-badge&logo=githubactions)](https://github.com/Arbaz2402/nomadly-travel/actions)
-[![Automated Tests](https://img.shields.io/badge/Tests-40%20Passing-blue?style=for-the-badge&logo=vitest)](https://github.com/Arbaz2402/nomadly-travel)
+[![Automated Tests](https://img.shields.io/badge/Tests-47%20Passing-blue?style=for-the-badge&logo=vitest)](https://github.com/Arbaz2402/nomadly-travel)
 [![Interactive Docs](https://img.shields.io/badge/Swagger-OpenAPI%203.0-85EA2D?style=for-the-badge&logo=swagger)](https://nomadly-travel.onrender.com/api-docs)
 
 NOMADLY is a full-stack collaborative travel planner, group expense splitter, and travel utilities platform built with **React 18, Redux Toolkit, Node.js, Express, and MongoDB**.
@@ -30,7 +30,7 @@ NOMADLY is a full-stack collaborative travel planner, group expense splitter, an
 * **Packing Checklists:** Standalone and journey-synced checklists with customizable templates and clipboard export.
 * **Live Currency Converter & Cash Planner:** Live market FX rates with 1D/5D/1M/1Y historical trend charts, a two-way quick conversion cheat sheet, and a daily pocket-cash estimator.
 * **Weather & Emergency SOS:** 7-day destination weather forecast with rain alerts via Open-Meteo and quick emergency contacts.
-* **Custom Itinerary Planner:** Multi-day itinerary generation via Google Gemini with one-click export into My Journeys.
+* **Custom Itinerary Planner (1–30 Days):** Full-screen horizontal planner with Departure City & Hotel/Stay Area anchoring, Group Type / Transport Mode / Pace / Food Preference personalization, realistic transit timings, per-night hotel/resort suggestions, Google Maps route loops, surgical in-page **Refine**, and one-click export into My Journeys.
 * **Admin Console:** User governance, journey metrics, tracked expense distribution, and security audit logs.
 
 ---
@@ -106,19 +106,19 @@ npm run dev
 
 ### Run tests locally:
 ```bash
-# Run all 40 automated tests (Backend + Frontend)
+# Run all 47 automated tests (Backend + Frontend)
 npm test
 
-# Run only backend tests (21 tests across 4 suites with in-memory MongoDB)
+# Run only backend tests (25 tests across 4 suites with in-memory MongoDB)
 npm run test:backend
 
-# Run only frontend tests (19 tests across 3 suites with Vitest)
+# Run only frontend tests (22 tests across 5 suites with Vitest)
 npm run test:frontend
 ```
 
 ### What CI verifies:
-1. **21 Backend Tests:** Authentication, journey CRUD, itinerary scheduling, multi-currency expense splitting, debt settlement, collaborator invites, document vault, live currency rates, and admin role authorization.
-2. **19 Frontend Tests:** Formatter utilities, admin KPI cards, and core page render smoke tests.
+1. **25 Backend Tests:** Authentication, journey CRUD, itinerary scheduling, multi-currency expense splitting, pending collaborator exclusion, debt settlement, email reminders, packing list persistence, live currency rates, and admin role authorization.
+2. **22 Frontend Tests:** Formatter utilities, admin KPI cards, settlement notify modal, currency converter disclaimer & cheat sheet, and core page render smoke tests.
 3. **Vite Production Build:** Compiles the production bundle cleanly with zero missing imports or build errors.
 
 ---
@@ -153,7 +153,7 @@ reservation_app/
 │   │   ├── services/              # Email relay, AI prompt service, trip helpers
 │   │   ├── utils/                 # Currency rates, settlements, itinerary warnings, seeders
 │   │   └── server.js              # Server entry point
-│   └── tests/                     # 4 Vitest backend test suites (21 tests)
+│   └── tests/                     # 4 Vitest backend test suites (25 tests)
 └── frontend/
     ├── src/
     │   ├── components/            # UI components (journeys, admin, ai, navigation, common)
@@ -161,7 +161,7 @@ reservation_app/
     │   ├── pages/                 # Route pages (home, journeys, tools, ai, admin)
     │   ├── services/              # Centralized ApiClient & Firebase setup
     │   ├── store/                 # Redux Toolkit store & auth slice
-    │   └── tests/                 # 3 Vitest frontend test suites (19 tests)
+    │   └── tests/                 # 5 Vitest frontend test suites (22 tests)
 ```
 
 ---

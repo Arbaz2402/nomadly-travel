@@ -7,7 +7,7 @@ describe('Diagnostic & Health API Suite', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('online');
-    expect(res.body.platform).toBe('NOMADLY Travel Reservation Platform');
+    expect(res.body.platform).toBe('NOMADLY Travel Planner & Utilities Platform');
     expect(res.body.emailService).toBeDefined();
     expect(typeof res.body.emailService.configured).toBe('boolean');
   });

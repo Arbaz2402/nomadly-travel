@@ -14,7 +14,7 @@ router.get('/health', (req, res) => {
 
   res.status(200).json({
     status: 'online',
-    platform: 'NOMADLY Travel Reservation Platform',
+    platform: 'NOMADLY Travel Planner & Utilities Platform',
     version: '1.0.0',
     timestamp: new Date().toISOString(),
     emailService: {
